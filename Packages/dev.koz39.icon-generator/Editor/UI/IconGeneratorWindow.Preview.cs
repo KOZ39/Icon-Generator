@@ -284,28 +284,29 @@ namespace KOZ39.IconGenerator
 
                 var combinedPrimary = CombinedPreviewPrimary;
 
-                if (combinedPrimary)
+                void Render(bool combined)
                 {
-                    if (combinedError == null)
+                    if (combined)
                     {
-                        combinedError = RenderPreviewSession(
+                        combinedError ??= RenderPreviewSession(
                             ref _combinedPreview,
                             _view.CombinedPreview,
                             resolution,
                             _combinedPreviewWarnings
                         );
                     }
-                }
-                else if (selectedError == null)
-                {
-                    selectedError = RenderPreviewSession(
-                        ref _selectedPreview,
-                        _view.SelectedPreview,
-                        resolution,
-                        _selectedPreviewWarnings
-                    );
+                    else
+                    {
+                        selectedError ??= RenderPreviewSession(
+                            ref _selectedPreview,
+                            _view.SelectedPreview,
+                            resolution,
+                            _selectedPreviewWarnings
+                        );
+                    }
                 }
 
+                Render(combinedPrimary);
                 var mainSession = combinedPrimary ? _combinedPreview : _selectedPreview;
 
                 if (
@@ -332,24 +333,7 @@ namespace KOZ39.IconGenerator
                 }
                 else if (ShowCombinedPreview && !InsetPreviewCollapsed)
                 {
-                    if (combinedPrimary && selectedError == null)
-                    {
-                        selectedError = RenderPreviewSession(
-                            ref _selectedPreview,
-                            _view.SelectedPreview,
-                            resolution,
-                            _selectedPreviewWarnings
-                        );
-                    }
-                    else if (!combinedPrimary && combinedError == null)
-                    {
-                        combinedError = RenderPreviewSession(
-                            ref _combinedPreview,
-                            _view.CombinedPreview,
-                            resolution,
-                            _combinedPreviewWarnings
-                        );
-                    }
+                    Render(!combinedPrimary);
                 }
 
                 Repaint();

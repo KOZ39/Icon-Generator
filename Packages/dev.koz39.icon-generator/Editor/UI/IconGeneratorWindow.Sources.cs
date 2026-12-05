@@ -366,8 +366,8 @@ namespace KOZ39.IconGenerator
             SelectionChanged();
         }
 
-        internal bool CanIgnoreBlendShapeWeights(GameObject target) =>
-            FindBlendShapeTargets(new[] { target }).Any();
+        internal bool CanIgnoreBlendShapeWeights(IEnumerable<GameObject> targets) =>
+            FindBlendShapeTargets(targets).Any();
 
         private IEnumerable<GameObject> FindBlendShapeTargets(IEnumerable<GameObject> targets)
         {

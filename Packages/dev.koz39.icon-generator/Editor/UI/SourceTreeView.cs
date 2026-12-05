@@ -1111,7 +1111,7 @@ namespace KOZ39.IconGenerator
                         if (
                             multiple
                             && _window.UsesSelectedMeshWeights
-                            && targets.Any(_window.CanIgnoreBlendShapeWeights)
+                            && _window.CanIgnoreBlendShapeWeights(targets)
                         )
                         {
                             evt.menu.AppendSeparator();
