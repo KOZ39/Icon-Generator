@@ -105,7 +105,7 @@ namespace KOZ39.IconGenerator
             {
                 targets = targets.Concat(
                     selection.Sources.Where(source =>
-                        settings.FindItemCamera(source) is { enabled: true }
+                        settings.UsesItemCamera(source)
                         && !ResolvedCaptureSelection.IsEditorOnly(source.transform)
                         && (includeInactiveObjects || !selection.IsExcluded(source.transform))
                     )
@@ -119,7 +119,7 @@ namespace KOZ39.IconGenerator
                     || selection.Sources.Count != 1
                     || target != selection.Sources[0]
                     || selection.IsExcluded(target.transform)
-                    || settings?.FindItemCamera(target) is { enabled: true }
+                    || settings?.UsesItemCamera(target) == true
                 );
         }
 

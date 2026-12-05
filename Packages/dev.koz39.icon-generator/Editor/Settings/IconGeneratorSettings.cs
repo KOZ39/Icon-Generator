@@ -146,6 +146,9 @@ namespace KOZ39.IconGenerator
                 ? null
                 : itemCameras.FirstOrDefault(item => item.Reference.Target == target);
 
+        internal bool UsesItemCamera(GameObject target) =>
+            FindItemCamera(target) is { enabled: true };
+
         internal IconCameraPose CameraFor(GameObject target) =>
             FindItemCamera(target) is { enabled: true } item ? item.pose : SharedCamera;
 

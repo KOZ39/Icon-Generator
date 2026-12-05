@@ -20,8 +20,7 @@ namespace KOZ39.IconGenerator
         internal bool HasCopiedItemCamera =>
             !string.IsNullOrEmpty(SessionState.GetString(CopiedItemCameraKey, ""));
 
-        internal bool UsesItemCamera(GameObject target) =>
-            _settings.FindItemCamera(target) is { enabled: true };
+        internal bool UsesItemCamera(GameObject target) => _settings.UsesItemCamera(target);
 
         internal void CopyItemCamera(GameObject target)
         {
