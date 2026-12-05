@@ -37,6 +37,11 @@ namespace KOZ39.IconGenerator
         private IReadOnlyList<Vector3> _visibleCorners;
         private Vector3 _visibleCornersRotation;
 
+        private IReadOnlyList<GameObject> Targets =>
+            _captureTarget == null
+                ? _selection.CaptureTargets ?? _selection.Sources
+                : new[] { _captureTarget };
+
         internal IReadOnlyList<Vector3> GetFramingCorners(
             IconGeneratorSettings settings,
             IconCameraPose? pose = null
@@ -69,21 +74,16 @@ namespace KOZ39.IconGenerator
         {
             _selection = selection;
             _sourceAncestors = selection.FindSourceAncestors();
+            _captureTarget = captureTarget;
 
             if (includeInactiveObjects)
             {
-                var targets =
-                    captureTarget != null
-                        ? new[] { captureTarget }
-                        : selection.CaptureTargets ?? selection.Sources;
-
-                foreach (var target in ResolvedCaptureSelection.Normalize(targets))
+                foreach (var target in ResolvedCaptureSelection.Normalize(Targets))
                 {
                     _selection = _selection.WithTargetBranchEnabled(target);
                 }
             }
 
-            _captureTarget = captureTarget;
             _includeInactiveObjects = includeInactiveObjects;
             _blendShapeWeightMode = blendShapeWeightMode;
             Root = CreateObject(RootName);
@@ -138,11 +138,7 @@ namespace KOZ39.IconGenerator
         private void Build(CaptureEffectsCache effectsCache)
         {
             var included = new HashSet<Transform>();
-
-            var targets =
-                _captureTarget != null
-                    ? new[] { _captureTarget }
-                    : _selection.CaptureTargets ?? _selection.Sources;
+            var targets = Targets;
 
             foreach (var target in targets)
             {

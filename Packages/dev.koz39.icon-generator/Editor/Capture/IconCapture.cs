@@ -36,13 +36,7 @@ namespace KOZ39.IconGenerator
                 {
                     _forcedMenuItems.UnionWith(clone.ForcedMenuItems);
                     _excludedObjects.UnionWith(selection.Excluded);
-                    _enabledInactiveObjects.UnionWith(
-                        selection.Enabled.Where(item =>
-                            !item.activeSelf
-                            && !selection.Sources.Contains(item)
-                            && !selection.IsExcluded(item.transform)
-                        )
-                    );
+                    _enabledInactiveObjects.UnionWith(selection.EnabledInactiveObjects);
                 }
             }
 

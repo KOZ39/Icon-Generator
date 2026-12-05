@@ -74,6 +74,11 @@ namespace KOZ39.IconGenerator
         internal bool IsExcluded(Transform item) =>
             IsEditorOnly(item) || Excluded.Any(root => item.IsChildOf(root.transform));
 
+        internal IEnumerable<GameObject> EnabledInactiveObjects =>
+            Enabled.Where(item =>
+                !item.activeSelf && !Sources.Contains(item) && !IsExcluded(item.transform)
+            );
+
         internal ResolvedCaptureSelection WithTargetBranchEnabled(
             GameObject target,
             bool includeDescendants = true

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KOZ39.IconGenerator
 {
@@ -29,21 +30,18 @@ namespace KOZ39.IconGenerator
             out CaptureValidationException warning
         )
         {
-            var sourceAncestors = selection.FindSourceAncestors();
-            var enabled = selection.Enabled.Where(item =>
-                !item.activeSelf
-                && !sourceAncestors.Contains(item.transform)
-                && !selection.IsExcluded(item.transform)
-            );
-            static string Ids(IEnumerable<GameObject> items) =>
+            static string Ids(IEnumerable<Object> items) =>
                 string.Join(",", items.Select(item => item.GetInstanceID()).OrderBy(id => id));
-            var forced = string.Join(
-                ",",
-                (forcedMenuItems ?? Array.Empty<Component>())
-                    .Select(item => item.GetInstanceID())
-                    .OrderBy(id => id)
+            var key = string.Join(
+                "|",
+                new IEnumerable<Object>[]
+                {
+                    selection.Sources,
+                    selection.Excluded,
+                    selection.EnabledInactiveObjects,
+                    forcedMenuItems ?? Array.Empty<Component>(),
+                }.Select(Ids)
             );
-            var key = $"{Ids(selection.Sources)}|{Ids(selection.Excluded)}|{Ids(enabled)}|{forced}";
 
             if (!_entries.TryGetValue(key, out var entry))
             {
