@@ -507,16 +507,17 @@ namespace KOZ39.IconGenerator
             var searching = query.Length > 0 || _window.SourceFilter != SourceListFilter.All;
             var selectedIds = _window.SelectedSourceIds.ToArray();
             _rebuilding = true;
+            var expandedIds =
+                _tree.viewController == null
+                    ? _roots.Select(node => node.Id).ToHashSet()
+                    : EnumerateNodes(_roots)
+                        .Where(node => _tree.IsExpanded(node.Id))
+                        .Select(node => node.Id)
+                        .ToHashSet();
 
-            if (searching && _window.SourceExpansionBeforeSearch == null)
+            if (searching)
             {
-                _window.SourceExpansionBeforeSearch =
-                    _tree.viewController == null
-                        ? _roots.Select(node => node.Id).ToHashSet()
-                        : EnumerateNodes(_roots)
-                            .Where(node => _tree.IsExpanded(node.Id))
-                            .Select(node => node.Id)
-                            .ToHashSet();
+                _window.SourceExpansionBeforeSearch ??= expandedIds;
             }
 
             var roots = searching
@@ -531,6 +532,26 @@ namespace KOZ39.IconGenerator
                 : _roots.Select(ToTreeItem).ToList();
             _tree.SetRootItems(roots);
 
+            if (searching)
+            {
+                _tree.ExpandAll();
+            }
+            else
+            {
+                expandedIds = _window.SourceExpansionBeforeSearch ?? expandedIds;
+                _window.SourceExpansionBeforeSearch = null;
+                // SetRootItems collapses every item in Unity 6.
+                _tree.CollapseAll();
+
+                foreach (var node in EnumerateNodes(_roots))
+                {
+                    if (expandedIds.Contains(node.Id))
+                    {
+                        _tree.ExpandItem(node.Id);
+                    }
+                }
+            }
+
             foreach (var root in roots)
             {
                 if (_knownSourceIds.Add(root.id))
@@ -540,25 +561,6 @@ namespace KOZ39.IconGenerator
             }
 
             _knownSourceIds.IntersectWith(_roots.Select(root => root.Id));
-
-            if (searching)
-            {
-                _tree.ExpandAll();
-            }
-            else if (_window.SourceExpansionBeforeSearch != null)
-            {
-                _tree.CollapseAll();
-
-                foreach (var node in EnumerateNodes(_roots))
-                {
-                    if (_window.SourceExpansionBeforeSearch.Contains(node.Id))
-                    {
-                        _tree.ExpandItem(node.Id);
-                    }
-                }
-
-                _window.SourceExpansionBeforeSearch = null;
-            }
 
             RefreshRows();
             _tree.SetSelectionWithoutNotify(
