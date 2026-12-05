@@ -1,5 +1,11 @@
 # 변경 내역
 
+## Unreleased
+
+### Fixed
+
+- Modular Avatar 1.19 이상 사용 시 연동이 동작하지 않는 문제
+
 ## v2.2.1 (2026-11-16)
 
 ### Fixed

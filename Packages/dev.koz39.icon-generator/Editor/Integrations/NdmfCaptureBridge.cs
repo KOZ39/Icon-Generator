@@ -13,6 +13,7 @@ namespace KOZ39.IconGenerator
     {
         private const string RuntimeNamespace = "nadena.dev.modular_avatar.core.";
         private const string EditorNamespace = RuntimeNamespace + "editor.";
+        private const string BlendShapePrefix = "blendShape.";
         private const string MaterialPrefix = "m_Materials.Array.data[";
 
         private const BindingFlags ReflectionFlags =
@@ -647,6 +648,14 @@ namespace KOZ39.IconGenerator
         private static bool HasReactiveComponents(Transform root) =>
             root.GetComponentsInChildren<Component>(true).Any(IsReactive);
 
+        private static object Member(object target, string name)
+        {
+            var type = target.GetType();
+
+            return type.GetProperty(name, ReflectionFlags)?.GetValue(target)
+                ?? type.GetField(name, ReflectionFlags)?.GetValue(target);
+        }
+
         private static string InnerMessage(Exception exception) =>
             (
                 exception is TargetInvocationException invocation
@@ -790,12 +799,9 @@ namespace KOZ39.IconGenerator
                     var analyzer = _api.Constructor.Invoke(new[] { _api.NullContext });
                     ForceMenuItems(analyzer, (GameObject)copies[root], forcedMenuItems, copies);
                     var result = _api.Analyze.Invoke(analyzer, new[] { copies[root] });
-                    var states = (IDictionary)_api.InitialStates.GetValue(result);
 
-                    foreach (DictionaryEntry state in states)
+                    foreach (var (target, property, value) in _api.ReadInitialStates(result))
                     {
-                        var target = (Object)_api.TargetObject.GetValue(state.Key);
-
                         if (
                             target == null
                             || !originals.TryGetValue(target, out var original)
@@ -805,14 +811,12 @@ namespace KOZ39.IconGenerator
                             continue;
                         }
 
-                        var property = (string)_api.PropertyName.GetValue(state.Key);
-
                         if (!_reactiveProperties.TryGetValue(renderer, out var properties))
                         {
                             _reactiveProperties.Add(renderer, properties = new());
                         }
 
-                        properties.Add((property, state.Value));
+                        properties.Add((property, value));
                     }
                 }
             }
@@ -833,7 +837,6 @@ namespace KOZ39.IconGenerator
                 forcedMenuItems == null
                 || forcedMenuItems.Count == 0
                 || _api.ForceMenuItems == null
-                || _api.GetMenuItemProperty == null
             )
             {
                 return;
@@ -862,11 +865,7 @@ namespace KOZ39.IconGenerator
                     continue;
                 }
 
-                var parameter =
-                    _api.GetMenuItemProperty.Invoke(
-                        analyzer,
-                        new object[] { copyComponent.gameObject }
-                    ) as string;
+                var parameter = _api.GetMenuItemParameter(analyzer, copyComponent);
 
                 if (parameter == null)
                 {
@@ -929,14 +928,14 @@ namespace KOZ39.IconGenerator
             foreach (var (property, value) in properties)
             {
                 if (
-                    property.StartsWith("blendShape.", StringComparison.Ordinal)
+                    property.StartsWith(BlendShapePrefix, StringComparison.Ordinal)
                     && value is float weight
                     && copy is SkinnedMeshRenderer skin
                     && skin.sharedMesh != null
                 )
                 {
                     var index = skin.sharedMesh.GetBlendShapeIndex(
-                        property.Substring("blendShape.".Length)
+                        property.Substring(BlendShapePrefix.Length)
                     );
 
                     if (index >= 0)
@@ -1021,12 +1020,92 @@ namespace KOZ39.IconGenerator
             internal MethodInfo ResolveReference;
             internal MethodInfo Analyze;
             internal MethodInfo FilterMesh;
+            internal FieldInfo InitialActions;
             internal FieldInfo InitialStates;
             internal FieldInfo TargetObject;
             internal FieldInfo PropertyName;
             internal PropertyInfo ForceMenuItems;
             internal MethodInfo GetMenuItemProperty;
+            internal MethodInfo AssignMenuItemParameter;
+            internal MethodInfo ResolvePreviewParameterName;
             internal object NullContext;
+
+            internal IEnumerable<(Object Target, string Property, object Value)> ReadInitialStates(
+                object result
+            )
+            {
+                if (InitialActions == null)
+                {
+                    foreach (DictionaryEntry state in (IDictionary)InitialStates.GetValue(result))
+                    {
+                        yield return (
+                            (Object)TargetObject.GetValue(state.Key),
+                            (string)PropertyName.GetValue(state.Key),
+                            state.Value
+                        );
+                    }
+
+                    yield break;
+                }
+
+                foreach (var action in ((IDictionary)InitialActions.GetValue(result)).Values)
+                {
+                    switch (action.GetType().Name)
+                    {
+                        case "SetShapeKey":
+                            yield return (
+                                (Object)Member(action, "Renderer"),
+                                BlendShapePrefix + Member(action, "ShapeName"),
+                                Member(action, "Value")
+                            );
+                            break;
+                        case "SetMaterial":
+                            yield return (
+                                (Object)Member(action, "Renderer"),
+                                $"{MaterialPrefix}{Member(action, "MaterialIndex")}]",
+                                Member(action, "Material")
+                            );
+                            break;
+                        case "HideMeshSection" when Member(action, "Selector") is { } selector:
+                            var target = Member(action, "Target");
+                            yield return (
+                                (Object)Member(target, "Renderer"),
+                                string.Empty,
+                                selector
+                            );
+                            break;
+                    }
+                }
+            }
+
+            internal string GetMenuItemParameter(object analyzer, Component menuItem)
+            {
+                if (GetMenuItemProperty != null)
+                {
+                    return GetMenuItemProperty.Invoke(
+                            analyzer,
+                            new object[] { menuItem.gameObject }
+                        ) as string;
+                }
+
+                if (AssignMenuItemParameter == null || ResolvePreviewParameterName == null)
+                {
+                    return null;
+                }
+
+                // Without forceSimulation, menu items with no parameter name get no condition.
+                var condition = AssignMenuItemParameter.Invoke(
+                    null,
+                    new object[] { menuItem, null, null, true }
+                );
+
+                return condition != null && Member(condition, "Parameter") is string parameter
+                    ? ResolvePreviewParameterName.Invoke(
+                        analyzer,
+                        new object[] { menuItem, parameter }
+                    ) as string
+                    : null;
+            }
 
             internal static Api Find()
             {
@@ -1064,11 +1143,22 @@ namespace KOZ39.IconGenerator
                         "FilterPrimitivesOnly",
                         3
                     ),
+                    InitialActions = analysisResult?.GetField("InitialActions", ReflectionFlags),
                     InitialStates = analysisResult?.GetField("InitialStates", ReflectionFlags),
                     TargetObject = targetProp?.GetField("TargetObject", ReflectionFlags),
                     PropertyName = targetProp?.GetField("PropertyName", ReflectionFlags),
                     ForceMenuItems = analyzer.GetProperty("ForceMenuItems", ReflectionFlags),
                     GetMenuItemProperty = FindMethod(analyzer, "GetMenuItemProperty", 1),
+                    AssignMenuItemParameter = FindMethod(
+                        FindType(EditorNamespace + "ParameterAssignerPass"),
+                        "AssignMenuItemParameter",
+                        4
+                    ),
+                    ResolvePreviewParameterName = FindMethod(
+                        analyzer,
+                        "ResolvePreviewParameterName",
+                        2
+                    ),
                     NullContext =
                         context.GetField("NullContext", ReflectionFlags)?.GetValue(null)
                         ?? context.GetProperty("NullContext", ReflectionFlags)?.GetValue(null),
@@ -1081,9 +1171,14 @@ namespace KOZ39.IconGenerator
                     && api.FindAvatar != null
                     && api.Analyze != null
                     && api.FilterMesh != null
-                    && api.InitialStates != null
-                    && api.TargetObject != null
-                    && api.PropertyName != null
+                    && (
+                        api.InitialActions != null
+                        || (
+                            api.InitialStates != null
+                            && api.TargetObject != null
+                            && api.PropertyName != null
+                        )
+                    )
                     && api.NullContext != null
                     ? api
                     : null;
