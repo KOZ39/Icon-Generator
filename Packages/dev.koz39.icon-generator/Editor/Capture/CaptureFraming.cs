@@ -38,7 +38,6 @@ namespace KOZ39.IconGenerator
             float padding,
             float zoom,
             bool keepWholeObject,
-            float aspect = 1,
             Vector2 offset = default,
             float inset = 0
         )
@@ -76,10 +75,7 @@ namespace KOZ39.IconGenerator
 
             var center = (minimum + maximum) * 0.5f;
             var extent = (maximum - minimum) * 0.5f;
-            var baseSize = Mathf.Max(
-                0.0001f,
-                Mathf.Max(extent.y, extent.x / Mathf.Max(aspect, 0.0001f))
-            );
+            var baseSize = Mathf.Max(0.0001f, Mathf.Max(extent.y, extent.x));
             var effectiveZoom = IconGeneratorSettings.NormalizeZoom(zoom, padding, keepWholeObject);
             var size = baseSize * (1 + padding) / effectiveZoom;
 
@@ -87,14 +83,14 @@ namespace KOZ39.IconGenerator
             {
                 inset = Mathf.Clamp(inset, 0, 0.45f);
                 size = Mathf.Max(size, baseSize / (1 - 2 * inset));
-                var limitX = Mathf.Max(0, (size * aspect - extent.x) / (2 * size * aspect) - inset);
+                var limitX = Mathf.Max(0, (size - extent.x) / (2 * size) - inset);
                 var limitY = Mathf.Max(0, (size - extent.y) / (2 * size) - inset);
 
                 offset.x = Mathf.Clamp(offset.x, -limitX, limitX);
                 offset.y = Mathf.Clamp(offset.y, -limitY, limitY);
             }
 
-            center.x += offset.x * 2 * size * aspect;
+            center.x += offset.x * 2 * size;
             center.y += offset.y * 2 * size;
             var margin = Mathf.Max(0.01f, (maximum - minimum).magnitude * 0.05f);
             var position = rotation * new Vector3(center.x, center.y, minimum.z - margin * 2);

@@ -44,7 +44,6 @@ namespace KOZ39.IconGenerator
 
                 var normalizedToken = token.ToLowerInvariant();
                 var candidates = _tokenNames
-                    .Where(name => Math.Abs(name.Length - token.Length) <= 2)
                     .Select(name => (Name: name, Distance: EditDistance(normalizedToken, name)))
                     .Where(item => item.Distance <= 2)
                     .OrderBy(item => item.Distance)
