@@ -167,7 +167,7 @@ namespace KOZ39.IconGenerator
                     }
 
                     evt.StopImmediatePropagation();
-                    evt.PreventDefault();
+                    evt.PreventDefaultAction();
 
                     if (
                         !string.IsNullOrEmpty(search.value)

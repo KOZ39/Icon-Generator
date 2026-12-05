@@ -248,7 +248,7 @@ namespace KOZ39.IconGenerator
 
                     DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
                     evt.StopPropagation();
-                    evt.PreventDefault();
+                    evt.PreventDefaultAction();
                 },
                 TrickleDown.TrickleDown
             );
@@ -265,7 +265,7 @@ namespace KOZ39.IconGenerator
                     DragAndDrop.AcceptDrag();
                     window.AddSources(objects);
                     evt.StopPropagation();
-                    evt.PreventDefault();
+                    evt.PreventDefaultAction();
                 },
                 TrickleDown.TrickleDown
             );
@@ -430,7 +430,7 @@ namespace KOZ39.IconGenerator
             }
 
             evt.StopImmediatePropagation();
-            evt.PreventDefault();
+            evt.PreventDefaultAction();
 
             if (_spaceHeld)
             {
@@ -498,7 +498,7 @@ namespace KOZ39.IconGenerator
             }
 
             evt.StopImmediatePropagation();
-            evt.PreventDefault();
+            evt.PreventDefaultAction();
         }
 
         private void RebuildTree()
@@ -857,7 +857,7 @@ namespace KOZ39.IconGenerator
             _resizeStartHeight = _tree.resolvedStyle.height;
             _resizeHandle.CapturePointer(evt.pointerId);
             evt.StopPropagation();
-            evt.PreventDefault();
+            evt.PreventDefaultAction();
         }
 
         private void Resize(PointerMoveEvent evt)
@@ -880,7 +880,7 @@ namespace KOZ39.IconGenerator
             );
             UpdateSourceTreeHeight();
             evt.StopPropagation();
-            evt.PreventDefault();
+            evt.PreventDefaultAction();
         }
 
         private void EndResize(int pointerId)

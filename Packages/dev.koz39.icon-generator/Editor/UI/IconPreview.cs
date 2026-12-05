@@ -118,7 +118,7 @@ namespace KOZ39.IconGenerator
 
                 FrameRequested?.Invoke();
                 evt.StopPropagation();
-                evt.PreventDefault();
+                evt.PreventDefaultAction();
             });
             RegisterCallback<PointerMoveEvent>(PointerMove);
             RegisterCallback<PointerUpEvent>(evt =>
@@ -142,7 +142,7 @@ namespace KOZ39.IconGenerator
                 var delta = evt.shiftKey && evt.delta.y == 0 ? evt.delta.x : evt.delta.y;
                 ZoomScrolled?.Invoke(delta * (evt.shiftKey ? PrecisionSpeed : 1));
                 evt.StopPropagation();
-                evt.PreventDefault();
+                evt.PreventDefaultAction();
             });
         }
 
@@ -170,7 +170,7 @@ namespace KOZ39.IconGenerator
             this.CapturePointer(_activePointerId);
             InteractionStarted?.Invoke();
             evt.StopPropagation();
-            evt.PreventDefault();
+            evt.PreventDefaultAction();
         }
 
         private void PointerMove(PointerMoveEvent evt)
@@ -200,7 +200,7 @@ namespace KOZ39.IconGenerator
             }
 
             evt.StopPropagation();
-            evt.PreventDefault();
+            evt.PreventDefaultAction();
         }
 
         private void EndDrag(int pointerId)
