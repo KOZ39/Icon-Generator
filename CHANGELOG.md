@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- MA Mesh Cutter 반영
+
 ### Fixed
 
 - Modular Avatar 1.19 이상 사용 시 연동이 동작하지 않는 문제

@@ -171,6 +171,9 @@ namespace KOZ39.IconGenerator
                     _renderAssets.UnionWith(renderer.sharedMaterials);
                 }
 
+                _rebuildAssets.UnionWith(
+                    NdmfCaptureBridge.FindVertexFilterTextures(source.transform.root)
+                );
                 _renderAssets.UnionWith(
                     NdmfCaptureBridge.FindReferencedMaterials(source.transform.root)
                 );

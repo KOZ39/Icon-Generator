@@ -13,8 +13,11 @@ namespace KOZ39.IconGenerator
     {
         private const string RuntimeNamespace = "nadena.dev.modular_avatar.core.";
         private const string EditorNamespace = RuntimeNamespace + "editor.";
+        private const string VertexFilterNamespace = RuntimeNamespace + "vertex_filters";
         private const string BlendShapePrefix = "blendShape.";
+        private const string MeshCutterPrefix = "deletedMeshByMask.";
         private const string MaterialPrefix = "m_Materials.Array.data[";
+        private const string BoneField = "_bone";
 
         private const BindingFlags ReflectionFlags =
             BindingFlags.Public
@@ -27,6 +30,7 @@ namespace KOZ39.IconGenerator
         internal const string ObjectToggleName = "ModularAvatarObjectToggle";
         private const string MaterialSetterName = "ModularAvatarMaterialSetter";
         private const string MaterialSwapName = "ModularAvatarMaterialSwap";
+        private const string MeshCutterName = "ModularAvatarMeshCutter";
         private const string BlendshapeSyncName = "ModularAvatarBlendshapeSync";
         private const string MenuItemName = "ModularAvatarMenuItem";
         private static readonly Api _api;
@@ -84,7 +88,8 @@ namespace KOZ39.IconGenerator
             && component.GetType().FullName
                 is RuntimeNamespace + ShapeChangerName
                     or RuntimeNamespace + MaterialSetterName
-                    or RuntimeNamespace + MaterialSwapName;
+                    or RuntimeNamespace + MaterialSwapName
+                    or RuntimeNamespace + MeshCutterName;
 
         internal static bool IsMenuContainer(GameObject target) =>
             target
@@ -140,13 +145,23 @@ namespace KOZ39.IconGenerator
         private static Transform FindAvatarTransform(Transform target) =>
             _api.FindAvatar.Invoke(null, new object[] { target }) as Transform;
 
-        internal static IEnumerable<Material> FindReferencedMaterials(Transform root)
-        {
-            var materials = new List<Material>();
+        internal static IEnumerable<Material> FindReferencedMaterials(Transform root) =>
+            ReferencedObjects(root, IsModularAvatarComponent).OfType<Material>();
 
+        internal static IEnumerable<Texture> FindVertexFilterTextures(Transform root) =>
+            ReferencedObjects(root, IsVertexFilter).OfType<Texture>();
+
+        private static bool IsVertexFilter(Component component) =>
+            component != null && component.GetType().Namespace == VertexFilterNamespace;
+
+        private static IEnumerable<Object> ReferencedObjects(
+            Transform root,
+            Func<Component, bool> predicate
+        )
+        {
             foreach (var component in root.GetComponentsInChildren<Component>(true))
             {
-                if (!IsModularAvatarComponent(component))
+                if (!predicate(component))
                 {
                     continue;
                 }
@@ -156,17 +171,12 @@ namespace KOZ39.IconGenerator
 
                 while (property.Next(true))
                 {
-                    if (
-                        property.propertyType == SerializedPropertyType.ObjectReference
-                        && property.objectReferenceValue is Material material
-                    )
+                    if (property.propertyType == SerializedPropertyType.ObjectReference)
                     {
-                        materials.Add(material);
+                        yield return property.objectReferenceValue;
                     }
                 }
             }
-
-            return materials;
         }
 
         internal static GameObject ResolveObjectReference(SerializedProperty reference) =>
@@ -403,6 +413,15 @@ namespace KOZ39.IconGenerator
             if (IsModularAvatarComponent(component, MaterialSwapName))
             {
                 return FindSwapTargets(component, serialized, renderers).Any();
+            }
+
+            if (IsModularAvatarComponent(component, MeshCutterName))
+            {
+                var skin = FindSkinWithMesh(
+                    ResolveObjectReference(serialized.FindProperty("m_object"))
+                );
+
+                return skin != null && renderers.Contains(skin);
             }
 
             var shapes = IsModularAvatarComponent(component, ShapeChangerName);
@@ -656,6 +675,40 @@ namespace KOZ39.IconGenerator
                 ?? type.GetField(name, ReflectionFlags)?.GetValue(target);
         }
 
+        private static IEnumerable<object> FindBoneFilters(object selector) =>
+            selector?.GetType().Name switch
+            {
+                "VertexFilterByBone" => new[] { selector },
+                "ORFilter" or "ANDFilter" => ((IEnumerable)Member(selector, "filters"))
+                    .Cast<object>()
+                    .SelectMany(FindBoneFilters),
+                _ => Array.Empty<object>(),
+            };
+
+        private static (object Filter, Transform Bone)[] RetargetBoneFilters(
+            IEnumerable<object> selectors,
+            Func<Transform, Transform> retarget
+        )
+        {
+            var filters = selectors
+                .SelectMany(FindBoneFilters)
+                .Select(filter => (Filter: filter, Bone: (Transform)Member(filter, BoneField)))
+                .ToArray();
+
+            foreach (var (filter, bone) in filters)
+            {
+                if (retarget(bone) is { } target)
+                {
+                    SetFilterBone(filter, target);
+                }
+            }
+
+            return filters;
+        }
+
+        private static void SetFilterBone(object filter, Transform bone) =>
+            filter.GetType().GetField(BoneField, ReflectionFlags).SetValue(filter, bone);
+
         private static string InnerMessage(Exception exception) =>
             (
                 exception is TargetInvocationException invocation
@@ -817,6 +870,15 @@ namespace KOZ39.IconGenerator
                         }
 
                         properties.Add((property, value));
+
+                        // The analysis copy is destroyed, so By Bone filters keep original bones.
+                        RetargetBoneFilters(
+                            new[] { value },
+                            bone =>
+                                bone != null && originals.TryGetValue(bone, out var originalBone)
+                                    ? (Transform)originalBone
+                                    : null
+                        );
                     }
                 }
             }
@@ -886,7 +948,8 @@ namespace KOZ39.IconGenerator
             component is MeshFilter or MeshRenderer or SkinnedMeshRenderer
             || IsReactive(component)
             || IsMenuItem(component)
-            || IsModularAvatarComponent(component, BlendshapeSyncName);
+            || IsModularAvatarComponent(component, BlendshapeSyncName)
+            || IsVertexFilter(component);
 
         private static void CopyHierarchy(
             Transform original,
@@ -960,7 +1023,10 @@ namespace KOZ39.IconGenerator
                     }
                 }
                 else if (
-                    !skipShapeDeletion
+                    (
+                        !skipShapeDeletion
+                        || property.StartsWith(MeshCutterPrefix, StringComparison.Ordinal)
+                    )
                     && value != null
                     && _api.MeshSelector.IsInstanceOfType(value)
                 )
@@ -983,6 +1049,17 @@ namespace KOZ39.IconGenerator
             var array = Array.CreateInstance(_api.MeshSelector, selectors.Count);
             Array.Copy(selectors.ToArray(), array, selectors.Count);
 
+            var originalBones = ((SkinnedMeshRenderer)original).bones;
+            var copyBones = meshRenderer.bones;
+            // By Bone filters match the filtered renderer's bones, and the copy has its own bones.
+            var boneFilters = RetargetBoneFilters(
+                selectors,
+                bone =>
+                    Array.IndexOf(originalBones, bone) is var index and >= 0
+                        ? copyBones[index]
+                        : null
+            );
+
             Mesh mesh;
 
             try
@@ -999,6 +1076,13 @@ namespace KOZ39.IconGenerator
                     new CaptureValidationException(EffectsSkippedKey, InnerMessage(exception))
                 );
                 return;
+            }
+            finally
+            {
+                foreach (var (filter, bone) in boneFilters)
+                {
+                    SetFilterBone(filter, bone);
+                }
             }
 
             if (mesh == null || mesh == meshRenderer.sharedMesh || EditorUtility.IsPersistent(mesh))
@@ -1070,7 +1154,7 @@ namespace KOZ39.IconGenerator
                             var target = Member(action, "Target");
                             yield return (
                                 (Object)Member(target, "Renderer"),
-                                string.Empty,
+                                Member(target, "IsShape") is true ? string.Empty : MeshCutterPrefix,
                                 selector
                             );
                             break;

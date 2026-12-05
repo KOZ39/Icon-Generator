@@ -28,7 +28,7 @@
 - 항목마다 다른 카메라 설정
 - 보이는 부분 기준 구도, 잘림 방지, 배경색, 윤곽선
 - 파일명 템플릿과 중복 파일 처리
-- Modular Avatar의 Shape Changer, Material Setter, Material Swap 반영
+- Modular Avatar의 Shape Changer, Material Setter, Material Swap, Mesh Cutter 반영
 - 저장한 아이콘을 MA 메뉴 아이콘에 자동 연결
 
 ## v1에서 업데이트

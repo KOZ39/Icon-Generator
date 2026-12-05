@@ -28,7 +28,7 @@ Click "Add to VCC" on the [VPM listing](https://koz39.github.io/vpm-listing/) to
 - Per-item camera settings
 - Framing based on visible parts, crop prevention, background color and outline
 - File name templates and duplicate file handling
-- Reflects Modular Avatar Shape Changer, Material Setter and Material Swap
+- Reflects Modular Avatar Shape Changer, Material Setter, Material Swap and Mesh Cutter
 - Automatically assigns saved icons to MA menu icons
 
 ## Updating from v1

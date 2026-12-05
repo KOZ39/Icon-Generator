@@ -28,7 +28,7 @@
 - 項目ごとに異なるカメラ設定
 - 見える部分を基準にした構図、見切れ防止、背景色、輪郭線
 - ファイル名テンプレートと重複ファイルの処理
-- Modular AvatarのShape Changer、Material Setter、Material Swapを反映
+- Modular AvatarのShape Changer、Material Setter、Material Swap、Mesh Cutterを反映
 - 保存したアイコンをMAメニューのアイコンに自動で設定
 
 ## v1からのアップデート
