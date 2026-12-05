@@ -6,6 +6,10 @@
 
 - MA Mesh Cutter 반영
 
+### Changed
+
+- 미리보기·소스 트리 조작 안내를 툴바 ‘조작 안내’ 버튼으로 여는 창에 표시
+
 ### Fixed
 
 - Modular Avatar 1.19 이상 사용 시 연동이 동작하지 않는 문제

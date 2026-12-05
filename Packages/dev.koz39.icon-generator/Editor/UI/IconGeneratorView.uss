@@ -7,7 +7,6 @@
 .preview-actions,
 .preview-toggles,
 .preview-caption,
-.preview-controls-line,
 .section-heading-row,
 .save-settings-heading,
 #framing-options,
@@ -25,7 +24,6 @@
 }
 
 .preview-options,
-.preview-controls-line,
 .button-row {
     flex-wrap: wrap;
 }
@@ -80,7 +78,6 @@
 .preview-actions,
 .preview-toggles,
 .preview-caption,
-#preview-controls-hint,
 #source-search-row,
 #use-item-camera,
 #framing-options,
@@ -97,8 +94,6 @@
 .footer,
 .preview-resolution > .unity-base-field__label,
 .preview-fold-indicator,
-.preview-controls-line,
-.preview-controls-line > .unity-label,
 .section-heading-row,
 #source-list-resize,
 #source-filter,
@@ -150,6 +145,11 @@
     -unity-text-align: middle-left;
 }
 
+.controls-button {
+    flex-shrink: 0;
+    margin-right: 6px;
+}
+
 .language-picker {
     width: 140px;
     margin-top: 0;
@@ -165,7 +165,6 @@
 .preview-actions,
 .preview-toggles,
 .preview-caption,
-.preview-controls-line,
 .section-heading-row,
 .save-settings-heading,
 #framing-options,
@@ -278,36 +277,7 @@
 }
 
 .icon-preview {
-    margin-top: 8px;
-    margin-bottom: 8px;
     overflow: hidden;
-}
-
-#preview-controls-hint {
-    max-width: 100%;
-    opacity: 0.85;
-}
-
-.preview-controls-line {
-    align-content: flex-start;
-    justify-content: center;
-}
-
-.preview-controls-line > .unity-label {
-    white-space: nowrap;
-}
-
-.preview-control-action {
-    margin-left: 4px;
-    margin-right: 4px;
-}
-
-.preview-controls-separator {
-    position: absolute;
-    visibility: hidden;
-    margin: 0;
-    padding: 0;
-    -unity-text-align: middle-center;
 }
 
 .settings-section,

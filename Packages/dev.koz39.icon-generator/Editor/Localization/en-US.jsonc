@@ -7,14 +7,17 @@
     "Camera": "Camera",
     "Icon": "Icon",
     "OverwriteFiles": "Confirm Overwrite",
-    "LinkMenuIcons": "Link Menu Icons"
+    "LinkMenuIcons": "Link Menu Icons",
+    "Controls": "Controls",
+    "Preview": "Preview"
   },
   "labels": {
     "PreviewResolution": "Preview Resolution",
     "PreviewAtIconResolution": "Actual Size",
     "Grid": "Grid",
     "CombinedPreviewName": "{0} · Combined", // {0}: source names, comma-separated
-    "PreviewControls": "Middle-Button Drag: Pan · Right-Button Drag: Rotate · Scroll Wheel: Zoom\nDouble-Click: Reset Pan & Zoom · Shift + Drag: Fine Adjustment",
+    "Input": "Input",
+    "Action": "Action",
     "BlendShapeWeightMode": "Ignore BlendShapes",
     "UseItemCamera": "Per-Item Settings",
     "HorizontalPosition": "Horizontal (%)",
@@ -96,8 +99,8 @@
     "PreviewResolution": "Adjust preview sharpness.\nDoes not affect the saved icon resolution.",
     "PreviewAtIconResolution": "Render at the saved resolution with one image pixel per screen pixel.",
     "ResetCamera": "Reset position, rotation and zoom for the camera being edited.",
-    "PreviewSourceRoot": "Click the name to show the combined preview.\nCtrl/Shift + Click: select multiple items\nSpace: toggle checkboxes\nRight-click: item menu",
-    "PreviewSource": "Click the name to preview this item, even when unchecked or inactive.\nCtrl/Shift + Click: select multiple items\nSpace: toggle checkboxes\nRight-click: item menu",
+    "PreviewSourceRoot": "Click the name to show the combined preview.",
+    "PreviewSource": "Click the name to preview this item, even when unchecked or inactive.",
     "NoIndividualPreview": "No mesh is available for an individual capture.\nView MA component changes in the combined preview.",
     "CaptureMeshPart": "This item captures regions marked as Delete by MA Shape Changer in {0}.\nApplies to individual captures and combined captures with Selected Items.", // {0}: renderer names, comma-separated
     "CaptureMaterialChange": "This item captures {0} with its MA Material Setter/Swap changes applied, as if its menu were on.\nApplies to individual captures and combined captures with Selected Items.", // {0}: renderer names, comma-separated
@@ -186,5 +189,22 @@
     "IncludeBranch": "Check Entire Branch",
     "ExcludeBranch": "Uncheck Entire Branch",
     "RestoreBranchSceneState": "Restore Branch to Scene State"
+  },
+  "controls": {
+    "MiddleButtonDrag": "Middle-Button Drag",
+    "Pan": "Pan",
+    "RightButtonDrag": "Right-Button Drag",
+    "Rotate": "Rotate",
+    "ScrollWheel": "Scroll Wheel",
+    "Zoom": "Zoom",
+    "DoubleClick": "Double-Click",
+    "ResetPanZoom": "Reset Pan & Zoom",
+    "ShiftDrag": "Shift + Drag",
+    "FineAdjustment": "Fine Adjustment",
+    "CtrlShiftClick": "Ctrl / Shift + Click",
+    "SelectMultiple": "Select Multiple Items",
+    "ToggleCheckboxes": "Toggle Checkboxes",
+    "RightClick": "Right-Click",
+    "ItemMenu": "Item Menu"
   }
 }

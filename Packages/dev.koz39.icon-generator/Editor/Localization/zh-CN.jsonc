@@ -7,14 +7,17 @@
     "Camera": "相机",
     "Icon": "图标",
     "OverwriteFiles": "确认覆盖",
-    "LinkMenuIcons": "关联菜单图标"
+    "LinkMenuIcons": "关联菜单图标",
+    "Controls": "操作说明",
+    "Preview": "预览"
   },
   "labels": {
     "PreviewResolution": "预览分辨率",
     "PreviewAtIconResolution": "实际大小",
     "Grid": "网格",
     "CombinedPreviewName": "{0} · 合成", // {0}: source names, comma-separated
-    "PreviewControls": "中键拖动：平移 · 右键拖动：旋转 · 滚轮滚动：缩放\n双击：重置位置和缩放 · Shift + 拖动：精细调整",
+    "Input": "输入",
+    "Action": "动作",
     "BlendShapeWeightMode": "忽略 BlendShape",
     "UseItemCamera": "独立设置",
     "HorizontalPosition": "水平位置 (%)",
@@ -96,8 +99,8 @@
     "PreviewResolution": "调整预览的清晰度。\n不影响保存图标的分辨率。",
     "PreviewAtIconResolution": "按保存分辨率渲染，图像的 1 个像素对应屏幕的 1 个像素。",
     "ResetCamera": "将当前编辑的相机位置、旋转和缩放恢复为默认值。",
-    "PreviewSourceRoot": "点击名称可查看合成预览。\nCtrl/Shift + 点击：多选\nSpace：切换勾选状态\n右键：操作菜单",
-    "PreviewSource": "点击名称即可预览，即使该项未勾选或未激活。\nCtrl/Shift + 点击：多选\nSpace：切换勾选状态\n右键：操作菜单",
+    "PreviewSourceRoot": "点击名称可查看合成预览。",
+    "PreviewSource": "点击名称即可预览，即使该项未勾选或未激活。",
     "NoIndividualPreview": "没有可单独拍摄的网格。\n请在合成预览中查看 MA 组件的应用结果。",
     "CaptureMeshPart": "此项会拍摄从 {0} 中提取的、由 MA Shape Changer 设为 Delete 的区域。\n适用于单独拍摄，以及保存范围为“选中项”时的合成拍摄。", // {0}: renderer names, comma-separated
     "CaptureMaterialChange": "此项会在菜单开启的状态下拍摄应用了 MA Material Setter/Swap 的 {0}。\n适用于单独拍摄，以及保存范围为“选中项”时的合成拍摄。", // {0}: renderer names, comma-separated
@@ -186,5 +189,22 @@
     "IncludeBranch": "勾选所有子项",
     "ExcludeBranch": "取消勾选所有子项",
     "RestoreBranchSceneState": "将子项恢复为场景状态"
+  },
+  "controls": {
+    "MiddleButtonDrag": "中键拖动",
+    "Pan": "平移",
+    "RightButtonDrag": "右键拖动",
+    "Rotate": "旋转",
+    "ScrollWheel": "滚轮滚动",
+    "Zoom": "缩放",
+    "DoubleClick": "双击",
+    "ResetPanZoom": "重置位置和缩放",
+    "ShiftDrag": "Shift + 拖动",
+    "FineAdjustment": "精细调整",
+    "CtrlShiftClick": "Ctrl / Shift + 点击",
+    "SelectMultiple": "多选",
+    "ToggleCheckboxes": "切换勾选状态",
+    "RightClick": "右键",
+    "ItemMenu": "操作菜单"
   }
 }

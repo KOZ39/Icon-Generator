@@ -1,0 +1,55 @@
+.icon-controls {
+    padding: 10px;
+}
+
+.controls-table {
+    flex-shrink: 0;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.35);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.table-row {
+    flex-direction: row;
+    border-top-width: 1px;
+    border-top-color: rgba(0, 0, 0, 0.15);
+}
+
+.table-row > Label {
+    margin: 0;
+    padding: 4px 8px;
+}
+
+.table-input {
+    width: 140px;
+    flex-shrink: 0;
+    border-right-width: 1px;
+    border-right-color: rgba(0, 0, 0, 0.15);
+}
+
+.table-action {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: normal;
+}
+
+.table-header {
+    border-top-width: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.table-header > Label {
+    -unity-font-style: bold;
+}
+
+.table-group {
+    margin: 0;
+    padding: 4px 8px;
+    border-top-width: 1px;
+    border-top-color: rgba(0, 0, 0, 0.15);
+    background-color: rgba(0, 0, 0, 0.08);
+    -unity-font-style: bold;
+    opacity: 0.8;
+}

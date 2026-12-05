@@ -7,14 +7,17 @@
     "Camera": "카메라",
     "Icon": "아이콘",
     "OverwriteFiles": "덮어쓰기 확인",
-    "LinkMenuIcons": "메뉴 아이콘 연결"
+    "LinkMenuIcons": "메뉴 아이콘 연결",
+    "Controls": "조작 안내",
+    "Preview": "미리보기"
   },
   "labels": {
     "PreviewResolution": "미리보기 해상도",
     "PreviewAtIconResolution": "실제 크기",
     "Grid": "격자",
     "CombinedPreviewName": "{0} · 합성", // {0}: 소스 이름(쉼표로 구분)
-    "PreviewControls": "휠 클릭 드래그: 이동 · 우클릭 드래그: 회전 · 휠 스크롤: 확대/축소\n더블클릭: 위치와 확대/축소 초기화 · Shift + 드래그: 미세 조정",
+    "Input": "입력",
+    "Action": "동작",
     "BlendShapeWeightMode": "블렌드 셰이프 무시",
     "UseItemCamera": "개별 설정",
     "HorizontalPosition": "가로 위치 (%)",
@@ -96,8 +99,8 @@
     "PreviewResolution": "미리보기의 선명도를 조절합니다.\n저장되는 아이콘의 해상도에는 영향을 주지 않습니다.",
     "PreviewAtIconResolution": "저장 해상도로 렌더링하고 이미지 1픽셀을 화면 1픽셀로 표시합니다.",
     "ResetCamera": "현재 편집 중인 카메라의 위치·회전·확대/축소를 기본값으로 초기화합니다.",
-    "PreviewSourceRoot": "이름을 클릭하면 합성 미리보기를 표시합니다.\nCtrl/Shift + 클릭: 여러 항목 선택\nSpace: 체크 전환\n우클릭: 항목 메뉴",
-    "PreviewSource": "이름을 클릭하면 체크를 해제했거나 비활성화된 항목도 미리 볼 수 있습니다.\nCtrl/Shift + 클릭: 여러 항목 선택\nSpace: 체크 전환\n우클릭: 항목 메뉴",
+    "PreviewSourceRoot": "이름을 클릭하면 합성 미리보기를 표시합니다.",
+    "PreviewSource": "이름을 클릭하면 체크를 해제했거나 비활성화된 항목도 미리 볼 수 있습니다.",
     "NoIndividualPreview": "개별로 촬영할 메시가 없습니다.\nMA 컴포넌트 적용 결과는 합성 미리보기에서 확인하세요.",
     "CaptureMeshPart": "이 항목은 {0}에서 MA Shape Changer의 Delete로 지정한 영역을 촬영합니다.\n개별 촬영과 저장 범위가 ‘선택한 항목’인 합성 촬영에 적용됩니다.", // {0}: 렌더러 이름(쉼표로 구분)
     "CaptureMaterialChange": "이 항목은 메뉴를 켠 상태에서 MA Material Setter/Swap이 적용된 {0}을(를) 촬영합니다.\n개별 촬영과 저장 범위가 ‘선택한 항목’인 합성 촬영에 적용됩니다.", // {0}: 렌더러 이름(쉼표로 구분)
@@ -186,5 +189,22 @@
     "IncludeBranch": "하위 항목 모두 체크",
     "ExcludeBranch": "하위 항목 모두 체크 해제",
     "RestoreBranchSceneState": "하위 항목을 씬 상태로 복원"
+  },
+  "controls": {
+    "MiddleButtonDrag": "휠 클릭 드래그",
+    "Pan": "이동",
+    "RightButtonDrag": "우클릭 드래그",
+    "Rotate": "회전",
+    "ScrollWheel": "휠 스크롤",
+    "Zoom": "확대/축소",
+    "DoubleClick": "더블클릭",
+    "ResetPanZoom": "위치와 확대/축소 초기화",
+    "ShiftDrag": "Shift + 드래그",
+    "FineAdjustment": "미세 조정",
+    "CtrlShiftClick": "Ctrl / Shift + 클릭",
+    "SelectMultiple": "여러 항목 선택",
+    "ToggleCheckboxes": "체크 전환",
+    "RightClick": "우클릭",
+    "ItemMenu": "항목 메뉴"
   }
 }

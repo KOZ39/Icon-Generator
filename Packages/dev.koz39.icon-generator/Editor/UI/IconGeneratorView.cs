@@ -94,6 +94,13 @@ namespace KOZ39.IconGenerator
             var version = new Label($"Version: {IconGeneratorPackageInfo.Version}");
             version.AddToClassList("toolbar-version");
             toolbar.Add(version);
+            var controlsTitle = _localization.Text("titles.Controls");
+            var controlsButton = new Button(() => IconControlsWindow.Open(controlsTitle))
+            {
+                text = controlsTitle,
+            };
+            controlsButton.AddToClassList("controls-button");
+            toolbar.Add(controlsButton);
             var locales = _localization.Locales;
             string LocaleDisplayName(string code) =>
                 locales.First(locale => locale.Code == code).DisplayName;
@@ -111,6 +118,7 @@ namespace KOZ39.IconGenerator
             {
                 _localization.SelectedCode = change.newValue;
                 _window.RebuildView();
+                IconControlsWindow.RebuildOpenWindow();
             });
             toolbar.Add(language);
             root.Add(toolbar);
@@ -231,14 +239,6 @@ namespace KOZ39.IconGenerator
                 })
             );
             previewPanel.Add(_previewPages);
-            var previewControlsHint = new VisualElement { name = "preview-controls-hint" };
-
-            foreach (var line in _localization.Text("labels.PreviewControls").Split('\n'))
-            {
-                previewControlsHint.Add(CreatePreviewControlsLine(line));
-            }
-
-            previewPanel.Add(previewControlsHint);
             body.Add(previewPanel);
             body.Add(controls);
             root.Add(body);
@@ -311,45 +311,6 @@ namespace KOZ39.IconGenerator
             toggle.RegisterValueChangedCallback(change => onChanged(change.newValue));
 
             return toggle;
-        }
-
-        private static VisualElement CreatePreviewControlsLine(string text)
-        {
-            var line = new VisualElement();
-            line.AddToClassList("preview-controls-line");
-            var actions = text.Split('·').Select(action => new Label(action.Trim())).ToArray();
-
-            foreach (var action in actions)
-            {
-                action.AddToClassList("preview-control-action");
-                line.Add(action);
-            }
-
-            for (var index = 1; index < actions.Length; index++)
-            {
-                var previous = actions[index - 1];
-                var next = actions[index];
-                var separator = new Label("·") { pickingMode = PickingMode.Ignore };
-                separator.AddToClassList("preview-controls-separator");
-                line.Add(separator);
-                line.RegisterCallback<GeometryChangedEvent>(_ =>
-                {
-                    var before = previous.layout;
-                    var after = next.layout;
-                    var sameRow = Mathf.Abs(before.y - after.y) < 1;
-                    separator.style.visibility = sameRow ? Visibility.Visible : Visibility.Hidden;
-
-                    if (sameRow)
-                    {
-                        separator.style.left = before.xMax;
-                        separator.style.top = before.y;
-                        separator.style.width = Mathf.Max(0, after.xMin - before.xMax);
-                        separator.style.height = before.height;
-                    }
-                });
-            }
-
-            return line;
         }
 
         private VisualElement CreatePreviewPane(IconPreview preview, string name, out Label title)

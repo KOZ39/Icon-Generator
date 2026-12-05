@@ -7,14 +7,17 @@
     "Camera": "カメラ",
     "Icon": "アイコン",
     "OverwriteFiles": "上書きの確認",
-    "LinkMenuIcons": "メニューアイコンの設定"
+    "LinkMenuIcons": "メニューアイコンの設定",
+    "Controls": "操作ガイド",
+    "Preview": "プレビュー"
   },
   "labels": {
     "PreviewResolution": "プレビュー解像度",
     "PreviewAtIconResolution": "実寸表示",
     "Grid": "グリッド",
     "CombinedPreviewName": "{0} · 合成", // {0}: source names, comma-separated
-    "PreviewControls": "中ボタンドラッグ：移動 · 右ボタンドラッグ：回転 · ホイールスクロール：ズーム\nダブルクリック：位置・ズームをリセット · Shift + ドラッグ：微調整",
+    "Input": "入力",
+    "Action": "動作",
     "BlendShapeWeightMode": "BlendShapeを無視",
     "UseItemCamera": "個別設定",
     "HorizontalPosition": "横位置 (%)",
@@ -96,8 +99,8 @@
     "PreviewResolution": "プレビューの鮮明さを調整します。\n保存するアイコンの解像度には影響しません。",
     "PreviewAtIconResolution": "保存時の解像度で描画し、画像の1ピクセルを画面の1ピクセルで表示します。",
     "ResetCamera": "編集中のカメラの位置・回転・ズームを初期値に戻します。",
-    "PreviewSourceRoot": "名前をクリックすると合成プレビューを表示します。\nCtrl/Shift + クリック：複数選択\nSpace：チェックを切り替え\n右クリック：項目メニュー",
-    "PreviewSource": "名前をクリックすると、チェックを外した項目や非アクティブな項目もプレビューできます。\nCtrl/Shift + クリック：複数選択\nSpace：チェックを切り替え\n右クリック：項目メニュー",
+    "PreviewSourceRoot": "名前をクリックすると合成プレビューを表示します。",
+    "PreviewSource": "名前をクリックすると、チェックを外した項目や非アクティブな項目もプレビューできます。",
     "NoIndividualPreview": "個別に撮影できるメッシュがありません。\nMAコンポーネントの適用結果は合成プレビューで確認できます。",
     "CaptureMeshPart": "この項目では、{0}からMA Shape ChangerのDeleteで指定された部分を抽出して撮影します。\n個別撮影と、保存対象が「選択した項目」の合成に適用します。", // {0}: renderer names, comma-separated
     "CaptureMaterialChange": "この項目では、メニューをオンにした状態でMA Material Setter/Swapを適用した{0}を撮影します。\n個別撮影と、保存対象が「選択した項目」の合成に適用します。", // {0}: renderer names, comma-separated
@@ -186,5 +189,22 @@
     "IncludeBranch": "子項目をすべてチェック",
     "ExcludeBranch": "子項目のチェックをすべて外す",
     "RestoreBranchSceneState": "子項目をシーンの状態に戻す"
+  },
+  "controls": {
+    "MiddleButtonDrag": "中ボタンドラッグ",
+    "Pan": "移動",
+    "RightButtonDrag": "右ボタンドラッグ",
+    "Rotate": "回転",
+    "ScrollWheel": "ホイールスクロール",
+    "Zoom": "ズーム",
+    "DoubleClick": "ダブルクリック",
+    "ResetPanZoom": "位置・ズームをリセット",
+    "ShiftDrag": "Shift + ドラッグ",
+    "FineAdjustment": "微調整",
+    "CtrlShiftClick": "Ctrl / Shift + クリック",
+    "SelectMultiple": "複数選択",
+    "ToggleCheckboxes": "チェックを切り替え",
+    "RightClick": "右クリック",
+    "ItemMenu": "項目メニュー"
   }
 }
