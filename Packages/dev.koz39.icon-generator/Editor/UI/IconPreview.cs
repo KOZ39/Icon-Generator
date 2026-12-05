@@ -138,7 +138,9 @@ namespace KOZ39.IconGenerator
                     return;
                 }
 
-                ZoomScrolled?.Invoke(evt.delta.y * (evt.shiftKey ? PrecisionSpeed : 1));
+                // Windows delivers Shift + wheel as horizontal scrolling.
+                var delta = evt.shiftKey && evt.delta.y == 0 ? evt.delta.x : evt.delta.y;
+                ZoomScrolled?.Invoke(delta * (evt.shiftKey ? PrecisionSpeed : 1));
                 evt.StopPropagation();
                 evt.PreventDefault();
             });
