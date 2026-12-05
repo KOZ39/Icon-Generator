@@ -333,6 +333,7 @@ namespace KOZ39.IconGenerator
             var selected = _tree
                 .selectedItems.OfType<CaptureSelectionNode>()
                 .Select(node => node.Target)
+                .Where(target => target != null)
                 .ToArray();
 
             if (selected.Contains(contextTarget))
