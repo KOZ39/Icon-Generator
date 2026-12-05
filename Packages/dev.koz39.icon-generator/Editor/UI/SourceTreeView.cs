@@ -86,6 +86,10 @@ namespace KOZ39.IconGenerator
                     ShowBlendShapeWeights
                 );
                 UpdateBranchGuides(element, index);
+                // Unity 6 sends Space to a clicked foldout, which then collapses the item.
+                element
+                    .parent.parent.Q<Toggle>(className: BaseTreeView.itemToggleUssClassName)
+                    .focusable = false;
             };
             _tree.unbindItem = (element, _) => ((SourceTreeRow)element).Bind(null, false);
             _scrollView = _tree.Q<ScrollView>();
@@ -93,7 +97,7 @@ namespace KOZ39.IconGenerator
             _stickyRoot.AddToClassList(BaseTreeView.itemUssClassName);
             _stickyRoot.style.height = _tree.fixedItemHeight;
             _stickyRoot.style.display = DisplayStyle.None;
-            _stickyRootFoldout = new Toggle { name = "sticky-root-foldout" };
+            _stickyRootFoldout = new Toggle { name = "sticky-root-foldout", focusable = false };
             _stickyRootFoldout.AddToClassList(Foldout.toggleUssClassName);
             _stickyRootFoldout.AddToClassList(BaseTreeView.itemToggleUssClassName);
             _stickyRootFoldout
