@@ -1020,6 +1020,8 @@ namespace KOZ39.IconGenerator
                 actions.Add(_ignoreBlendShapeToggle);
                 actions.Add(_removeButton);
                 Add(actions);
+                // Unity 6 refocuses a clicked row control on rebuild, taking Space from the tree.
+                this.Query().ForEach(element => element.focusable = false);
                 this.AddManipulator(
                     new ContextualMenuManipulator(evt =>
                     {
