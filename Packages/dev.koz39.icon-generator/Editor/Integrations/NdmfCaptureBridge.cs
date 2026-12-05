@@ -139,11 +139,6 @@ namespace KOZ39.IconGenerator
         private static Transform FindAvatarTransform(Transform target) =>
             _api.FindAvatar.Invoke(null, new object[] { target }) as Transform;
 
-        private static GameObject ResolveReferencedObject(SerializedProperty reference) =>
-            reference == null
-                ? null
-                : _api.ResolveReference.Invoke(null, new object[] { reference }) as GameObject;
-
         internal static IEnumerable<Material> FindReferencedMaterials(Transform root)
         {
             var materials = new List<Material>();
@@ -174,7 +169,40 @@ namespace KOZ39.IconGenerator
         }
 
         internal static GameObject ResolveObjectReference(SerializedProperty reference) =>
-            _api?.ResolveReference == null ? null : ResolveReferencedObject(reference);
+            _api?.ResolveReference == null || reference == null
+                ? null
+                : _api.ResolveReference.Invoke(null, new object[] { reference }) as GameObject;
+
+        internal static IEnumerable<SerializedProperty> ArrayElements(SerializedProperty array)
+        {
+            if (array == null)
+            {
+                yield break;
+            }
+
+            foreach (SerializedProperty element in array)
+            {
+                yield return element;
+            }
+        }
+
+        private static Renderer FindMaterialSlotRenderer(
+            SerializedProperty entry,
+            IReadOnlyCollection<Renderer> renderers
+        )
+        {
+            var target = ResolveObjectReference(entry.FindPropertyRelative("Object"));
+            var renderer = target != null ? target.GetComponent<Renderer>() : null;
+            var slot = entry.FindPropertyRelative("MaterialIndex").intValue;
+
+            return
+                renderer != null
+                && renderers.Contains(renderer)
+                && slot >= 0
+                && slot < renderer.sharedMaterials.Length
+                ? renderer
+                : null;
+        }
 
         private static SkinnedMeshRenderer FindSkinWithMesh(GameObject target) =>
             target != null
@@ -220,17 +248,15 @@ namespace KOZ39.IconGenerator
                         continue;
                     }
 
-                    for (var i = 0; i < shapes.arraySize; i++)
+                    foreach (var shape in ArrayElements(shapes))
                     {
-                        var shape = shapes.GetArrayElementAtIndex(i);
-
                         if (shape.FindPropertyRelative("ChangeType").intValue != 0)
                         {
                             continue;
                         }
 
                         var skin = FindSkinWithMesh(
-                            ResolveReferencedObject(shape.FindPropertyRelative("Object"))
+                            ResolveObjectReference(shape.FindPropertyRelative("Object"))
                         );
                         var name = shape.FindPropertyRelative("ShapeName").stringValue;
 
@@ -262,28 +288,17 @@ namespace KOZ39.IconGenerator
             IEnumerable<Renderer> renderers
         )
         {
-            var referencedRoot = ResolveReferencedObject(serialized.FindProperty("m_root"));
+            var referencedRoot = ResolveObjectReference(serialized.FindProperty("m_root"));
             var avatarRoot = FindAvatarTransform(component.transform);
             var root =
                 referencedRoot != null ? referencedRoot.transform
                 : avatarRoot != null ? avatarRoot
                 : component.transform.root;
             var swaps = serialized.FindProperty("m_swaps");
-            var sources = new List<Material>();
-
-            for (var i = 0; swaps != null && i < swaps.arraySize; i++)
-            {
-                var from =
-                    swaps
-                        .GetArrayElementAtIndex(i)
-                        .FindPropertyRelative("From")
-                        .objectReferenceValue as Material;
-
-                if (from != null)
-                {
-                    sources.Add(from);
-                }
-            }
+            var sources = ArrayElements(swaps)
+                .Select(swap => swap.FindPropertyRelative("From").objectReferenceValue as Material)
+                .Where(material => material != null)
+                .ToList();
 
             return renderers.Where(renderer =>
                 renderer.transform.IsChildOf(root)
@@ -356,25 +371,11 @@ namespace KOZ39.IconGenerator
                         continue;
                     }
 
-                    var objects = serialized.FindProperty("m_objects");
-
-                    for (var i = 0; objects != null && i < objects.arraySize; i++)
-                    {
-                        var entry = objects.GetArrayElementAtIndex(i);
-                        var target = ResolveReferencedObject(entry.FindPropertyRelative("Object"));
-                        var renderer = target != null ? target.GetComponent<Renderer>() : null;
-                        var slot = entry.FindPropertyRelative("MaterialIndex").intValue;
-
-                        if (
-                            renderer != null
-                            && sourceRenderers.Contains(renderer)
-                            && slot >= 0
-                            && slot < renderer.sharedMaterials.Length
-                        )
-                        {
-                            targets.Add(renderer);
-                        }
-                    }
+                    targets.AddRange(
+                        ArrayElements(serialized.FindProperty("m_objects"))
+                            .Select(entry => FindMaterialSlotRenderer(entry, sourceRenderers))
+                            .Where(renderer => renderer != null)
+                    );
                 }
             }
 
@@ -406,57 +407,46 @@ namespace KOZ39.IconGenerator
             var shapes = IsModularAvatarComponent(component, ShapeChangerName);
             var entries = serialized.FindProperty(shapes ? "m_shapes" : "m_objects");
 
-            for (var i = 0; entries != null && i < entries.arraySize; i++)
+            foreach (var entry in ArrayElements(entries))
             {
-                var entry = entries.GetArrayElementAtIndex(i);
-                var target = ResolveReferencedObject(entry.FindPropertyRelative("Object"));
+                if (!shapes)
+                {
+                    if (FindMaterialSlotRenderer(entry, renderers) != null)
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+
+                var target = ResolveObjectReference(entry.FindPropertyRelative("Object"));
 
                 if (target == null)
                 {
                     continue;
                 }
 
-                if (shapes)
+                var skin = FindSkinWithMesh(target);
+                var shape = entry.FindPropertyRelative("ShapeName").stringValue;
+
+                if (skin == null || skin.sharedMesh.GetBlendShapeIndex(shape) < 0)
                 {
-                    var skin = FindSkinWithMesh(target);
-                    var shape = entry.FindPropertyRelative("ShapeName").stringValue;
-
-                    if (skin == null || skin.sharedMesh.GetBlendShapeIndex(shape) < 0)
-                    {
-                        continue;
-                    }
-
-                    if (renderers.Contains(skin))
-                    {
-                        return true;
-                    }
-
-                    if (
-                        entry.FindPropertyRelative("ChangeType").intValue != 0
-                        && renderers
-                            .OfType<SkinnedMeshRenderer>()
-                            .Any(destination =>
-                                HasSyncedShape(destination, null, skin, shape, new())
-                            )
-                    )
-                    {
-                        return true;
-                    }
+                    continue;
                 }
-                else
-                {
-                    var renderer = target.GetComponent<Renderer>();
-                    var slot = entry.FindPropertyRelative("MaterialIndex").intValue;
 
-                    if (
-                        renderer != null
-                        && renderers.Contains(renderer)
-                        && slot >= 0
-                        && slot < renderer.sharedMaterials.Length
-                    )
-                    {
-                        return true;
-                    }
+                if (renderers.Contains(skin))
+                {
+                    return true;
+                }
+
+                if (
+                    entry.FindPropertyRelative("ChangeType").intValue != 0
+                    && renderers
+                        .OfType<SkinnedMeshRenderer>()
+                        .Any(destination => HasSyncedShape(destination, null, skin, shape, new()))
+                )
+                {
+                    return true;
                 }
             }
 
@@ -488,9 +478,8 @@ namespace KOZ39.IconGenerator
             using var serialized = new SerializedObject(sync);
             var bindings = serialized.FindProperty("Bindings");
 
-            for (var i = 0; bindings != null && i < bindings.arraySize; i++)
+            foreach (var binding in ArrayElements(bindings))
             {
-                var binding = bindings.GetArrayElementAtIndex(i);
                 var remote = binding.FindPropertyRelative("Blendshape").stringValue;
                 var local = binding.FindPropertyRelative("LocalBlendshape").stringValue;
 
@@ -505,7 +494,7 @@ namespace KOZ39.IconGenerator
                 }
 
                 var referenced = FindSkinWithMesh(
-                    ResolveReferencedObject(binding.FindPropertyRelative("ReferenceMesh"))
+                    ResolveObjectReference(binding.FindPropertyRelative("ReferenceMesh"))
                 );
 
                 if (referenced == null || referenced.sharedMesh.GetBlendShapeIndex(remote) < 0)
@@ -993,11 +982,7 @@ namespace KOZ39.IconGenerator
             }
 
             var array = Array.CreateInstance(_api.MeshSelector, selectors.Count);
-
-            for (var i = 0; i < selectors.Count; i++)
-            {
-                array.SetValue(selectors[i], i);
-            }
+            Array.Copy(selectors.ToArray(), array, selectors.Count);
 
             Mesh mesh;
 

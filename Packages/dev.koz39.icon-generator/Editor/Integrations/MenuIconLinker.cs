@@ -148,9 +148,8 @@ namespace KOZ39.IconGenerator
                 var inverted = serialized.FindProperty("m_inverted")?.boolValue == true;
                 var objects = serialized.FindProperty("m_objects");
 
-                for (var i = 0; objects != null && i < objects.arraySize; i++)
+                foreach (var item in NdmfCaptureBridge.ArrayElements(objects))
                 {
-                    var item = objects.GetArrayElementAtIndex(i);
                     var target = NdmfCaptureBridge.ResolveObjectReference(
                         item.FindPropertyRelative("Object")
                     );
@@ -212,16 +211,12 @@ namespace KOZ39.IconGenerator
             {
                 using var serialized = new SerializedObject(changer);
                 var shapes = serialized.FindProperty("m_shapes");
-                var deletes = false;
 
-                for (var i = 0; shapes != null && i < shapes.arraySize; i++)
-                {
-                    deletes |=
-                        shapes.GetArrayElementAtIndex(i).FindPropertyRelative("ChangeType").intValue
-                        == 0;
-                }
-
-                if (deletes)
+                if (
+                    NdmfCaptureBridge
+                        .ArrayElements(shapes)
+                        .Any(shape => shape.FindPropertyRelative("ChangeType").intValue == 0)
+                )
                 {
                     Propose(
                         FindControllingMenu(changer),
