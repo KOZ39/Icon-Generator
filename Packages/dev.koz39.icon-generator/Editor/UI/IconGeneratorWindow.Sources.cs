@@ -268,9 +268,8 @@ namespace KOZ39.IconGenerator
         }
 
         internal void SetSelectedObjectsIncluded(IEnumerable<GameObject> targets, bool? included) =>
-            SetObjectsIncluded(
-                FindSourceNodes(targets).SelectMany(node => node.Controls),
-                item => included ?? item.activeSelf
+            SetObjectsIncluded(FindSourceNodes(targets).SelectMany(node => node.Controls), item =>
+                included ?? item.activeSelf
             );
 
         private IEnumerable<CaptureSelectionNode> FindSourceNodes(IEnumerable<GameObject> targets)
@@ -337,9 +336,8 @@ namespace KOZ39.IconGenerator
         }
 
         internal void SetBlendShapeWeightMode(BlendShapeWeightMode value) =>
-            ChangeSettings(
-                "Icon Generator BlendShape weight mode",
-                () => _settings.blendShapeWeightMode = value
+            ChangeSettings("Icon Generator BlendShape weight mode", () =>
+                _settings.blendShapeWeightMode = value
             );
 
         internal void SetBlendShapeWeightsIgnored(GameObject target, bool ignored) =>

@@ -186,12 +186,10 @@ namespace KOZ39.IconGenerator
             };
             resetViewButton.AddToClassList("reset-view-button");
             _resetButtons.Add(
-                (
-                    resetViewButton,
-                    () =>
-                        !_window.EditingCamera.rotation.Equals(new Vector3(0, 180, 0))
-                        || !_window.EditingCamera.offset.Equals(Vector2.zero)
-                        || _window.EditingCamera.zoom != IconGeneratorSettings.DefaultZoom
+                (resetViewButton, () =>
+                    !_window.EditingCamera.rotation.Equals(new Vector3(0, 180, 0))
+                    || !_window.EditingCamera.offset.Equals(Vector2.zero)
+                    || _window.EditingCamera.zoom != IconGeneratorSettings.DefaultZoom
                 )
             );
             previewActions.Add(resetViewButton);
@@ -204,13 +202,10 @@ namespace KOZ39.IconGenerator
                 out _previewTargetLabel
             );
             _previewTargetLabel.name = "preview-target-name";
-            RegisterElementTooltip(
-                _selectedPreviewPane,
-                _previewTargetLabel,
-                () =>
-                    _window.PreviewTarget != null
-                        ? _window.GetCaptureTargetTooltip(_window.PreviewTarget)
-                        : _previewTargetLabel.tooltip
+            RegisterElementTooltip(_selectedPreviewPane, _previewTargetLabel, () =>
+                _window.PreviewTarget != null
+                    ? _window.GetCaptureTargetTooltip(_window.PreviewTarget)
+                    : _previewTargetLabel.tooltip
             );
             _previewPages.Add(_selectedPreviewPane);
             CombinedPreview = CreatePreview("combined-preview");
@@ -639,11 +634,8 @@ namespace KOZ39.IconGenerator
                 }
             });
             zoomRow.Add(_zoomSlider);
-            AddResetButton(
-                zoomRow,
-                "Zoom",
-                _window.ResetZoom,
-                () => _window.EditingCamera.zoom != IconGeneratorSettings.DefaultZoom
+            AddResetButton(zoomRow, "Zoom", _window.ResetZoom, () =>
+                _window.EditingCamera.zoom != IconGeneratorSettings.DefaultZoom
             );
             framing.Add(zoomRow);
             _paddingSlider = AddResettableSlider(

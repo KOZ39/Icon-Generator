@@ -228,24 +228,21 @@ namespace KOZ39.IconGenerator
         }
 
         internal void SetMenuIconLinkMode(MenuIconLinkMode value) =>
-            ChangeSettings(
-                "Icon Generator menu icon linking",
-                () => _settings.menuIconLinkMode = value
+            ChangeSettings("Icon Generator menu icon linking", () =>
+                _settings.menuIconLinkMode = value
             );
 
         internal void SetResolution(int value) =>
             ChangeSettings("Icon Generator resolution", () => _settings.resolution = value);
 
         internal void SetGenerationMode(IconGenerationMode value) =>
-            ChangeSettings(
-                "Icon Generator generation mode",
-                () => _settings.generationMode = value
+            ChangeSettings("Icon Generator generation mode", () =>
+                _settings.generationMode = value
             );
 
         internal void SetExistingFileAction(ExistingFileAction value) =>
-            ChangeSettings(
-                "Icon Generator file conflict handling",
-                () => _settings.existingFileAction = value
+            ChangeSettings("Icon Generator file conflict handling", () =>
+                _settings.existingFileAction = value
             );
 
         internal void SetSaveScope(IconSaveScope value)

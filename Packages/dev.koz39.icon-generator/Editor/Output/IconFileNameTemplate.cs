@@ -98,23 +98,21 @@ namespace KOZ39.IconGenerator
             cameraRotation = IconGeneratorSettings.NormalizeRotation(cameraRotation);
             string direction = null;
 
-            return _supportedTokenPattern.Replace(
-                template,
-                match =>
-                    match.Groups[1].Value.ToLowerInvariant() switch
-                    {
-                        "name" => captureTarget != null ? captureTarget.name
-                        : sources.Count == 1 ? sources[0].name
-                        : sources.Count > 1 ? "Combined"
-                        : "Icon",
-                        "resolution" => resolution.ToString(CultureInfo.InvariantCulture),
-                        "direction" => direction ??= (
-                            IconGeneratorSettings.GetCameraPresetName(cameraRotation) ?? "Custom"
-                        ).ToLowerInvariant(),
-                        "date" => timestamp.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
-                        "time" => timestamp.ToString("HHmmss", CultureInfo.InvariantCulture),
-                        _ => match.Value,
-                    }
+            return _supportedTokenPattern.Replace(template, match =>
+                match.Groups[1].Value.ToLowerInvariant() switch
+                {
+                    "name" => captureTarget != null ? captureTarget.name
+                    : sources.Count == 1 ? sources[0].name
+                    : sources.Count > 1 ? "Combined"
+                    : "Icon",
+                    "resolution" => resolution.ToString(CultureInfo.InvariantCulture),
+                    "direction" => direction ??= (
+                        IconGeneratorSettings.GetCameraPresetName(cameraRotation) ?? "Custom"
+                    ).ToLowerInvariant(),
+                    "date" => timestamp.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
+                    "time" => timestamp.ToString("HHmmss", CultureInfo.InvariantCulture),
+                    _ => match.Value,
+                }
             );
         }
     }

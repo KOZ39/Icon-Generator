@@ -872,12 +872,10 @@ namespace KOZ39.IconGenerator
                         properties.Add((property, value));
 
                         // The analysis copy is destroyed, so By Bone filters keep original bones.
-                        RetargetBoneFilters(
-                            new[] { value },
-                            bone =>
-                                bone != null && originals.TryGetValue(bone, out var originalBone)
-                                    ? (Transform)originalBone
-                                    : null
+                        RetargetBoneFilters(new[] { value }, bone =>
+                            bone != null && originals.TryGetValue(bone, out var originalBone)
+                                ? (Transform)originalBone
+                                : null
                         );
                     }
                 }
@@ -1052,12 +1050,8 @@ namespace KOZ39.IconGenerator
             var originalBones = ((SkinnedMeshRenderer)original).bones;
             var copyBones = meshRenderer.bones;
             // By Bone filters match the filtered renderer's bones, and the copy has its own bones.
-            var boneFilters = RetargetBoneFilters(
-                selectors,
-                bone =>
-                    Array.IndexOf(originalBones, bone) is var index and >= 0
-                        ? copyBones[index]
-                        : null
+            var boneFilters = RetargetBoneFilters(selectors, bone =>
+                Array.IndexOf(originalBones, bone) is var index and >= 0 ? copyBones[index] : null
             );
 
             Mesh mesh;
@@ -1243,8 +1237,7 @@ namespace KOZ39.IconGenerator
                         "ResolvePreviewParameterName",
                         2
                     ),
-                    NullContext =
-                        context.GetField("NullContext", ReflectionFlags)?.GetValue(null)
+                    NullContext = context.GetField("NullContext", ReflectionFlags)?.GetValue(null)
                         ?? context.GetProperty("NullContext", ReflectionFlags)?.GetValue(null),
                 };
 

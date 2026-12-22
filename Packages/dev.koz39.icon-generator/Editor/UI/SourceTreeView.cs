@@ -962,10 +962,8 @@ namespace KOZ39.IconGenerator
                 Add(_includedToggle);
                 _nameLabel = new Label();
                 _nameLabel.AddToClassList("selection-name");
-                IconGeneratorView.RegisterElementTooltip(
-                    this,
-                    _nameLabel,
-                    () => _window.GetCaptureTargetTooltip(_node?.Target, true)
+                IconGeneratorView.RegisterElementTooltip(this, _nameLabel, () =>
+                    _window.GetCaptureTargetTooltip(_node?.Target, true)
                 );
                 RegisterSelectOnClick(_nameLabel, selectItem);
                 Add(_nameLabel);
