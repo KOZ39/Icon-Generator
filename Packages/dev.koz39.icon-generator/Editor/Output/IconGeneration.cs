@@ -346,7 +346,6 @@ namespace KOZ39.IconGenerator
                         settings.resolution,
                         rejectEmpty: true,
                         pose: pose,
-                        validateEnvironment: false,
                         reportWarning: CollectWarning
                     );
 

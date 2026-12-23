@@ -70,15 +70,9 @@ namespace KOZ39.IconGenerator
             int resolution,
             Action<CaptureValidationException> reportWarning = null,
             bool rejectEmpty = false,
-            IconCameraPose? pose = null,
-            bool validateEnvironment = true
+            IconCameraPose? pose = null
         )
         {
-            if (validateEnvironment)
-            {
-                CaptureEnvironment.Validate();
-            }
-
             var previous = RenderTexture.active;
             var asynchronousShaders = ShaderUtil.allowAsyncCompilation;
             RenderTexture target = null;

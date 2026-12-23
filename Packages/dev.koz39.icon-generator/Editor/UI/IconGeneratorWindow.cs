@@ -30,10 +30,10 @@ namespace KOZ39.IconGenerator
         private IconGeneratorView _view;
         private IconPreviewSession _selectedPreview;
         private IconPreviewSession _combinedPreview;
+        private CaptureEffectsCache _effectsCache;
         private readonly List<string> _selectedPreviewWarnings = new();
         private readonly List<string> _combinedPreviewWarnings = new();
         private bool _previewRebuildPending = true;
-        private bool _previewValidationPending = true;
         private int _interactionUndoGroup = -1;
         private bool _previewRenderPending;
         private bool _settingsSavePending;
@@ -188,7 +188,6 @@ namespace KOZ39.IconGenerator
             }
 
             _referenceRefreshPending = true;
-            _previewValidationPending = true;
             _nextStatePollTime = 0;
         }
 
@@ -210,7 +209,7 @@ namespace KOZ39.IconGenerator
 
         private void ProjectChanged()
         {
-            _referenceRefreshPending = _previewValidationPending = _previewRenderPending = true;
+            _referenceRefreshPending = _previewRenderPending = true;
             _nextStatePollTime = 0;
             _projectRefreshPending = true;
         }
@@ -306,10 +305,7 @@ namespace KOZ39.IconGenerator
                         || _rebuildAssets.Contains(asset)
                     )
                     {
-                        _previewRebuildPending =
-                            _previewValidationPending =
-                            _previewRenderPending =
-                                true;
+                        _previewRebuildPending = _previewRenderPending = true;
                     }
                     else if (
                         _renderAssets.Contains(asset)
@@ -402,10 +398,7 @@ namespace KOZ39.IconGenerator
                 {
                     if (IsInCaptureScope(component.transform))
                     {
-                        _previewRebuildPending =
-                            _previewValidationPending =
-                            _previewRenderPending =
-                                true;
+                        _previewRebuildPending = _previewRenderPending = true;
                     }
                     else if (AffectsLighting(component.transform))
                     {

@@ -109,6 +109,7 @@ namespace KOZ39.IconGenerator
 
         private void DestroyPreview()
         {
+            _effectsCache = null;
             DestroyPreviewSession(
                 ref _selectedPreview,
                 _view?.SelectedPreview,
@@ -198,8 +199,7 @@ namespace KOZ39.IconGenerator
 
         internal void RequestPreviewRebuild()
         {
-            _previewRebuildPending = _previewValidationPending = true;
-            _previewRenderPending = _referenceRefreshPending = true;
+            _previewRebuildPending = _previewRenderPending = _referenceRefreshPending = true;
         }
 
         internal void SetPreviewTarget(GameObject target)
@@ -231,14 +231,7 @@ namespace KOZ39.IconGenerator
                 }
 
                 var resolution = PreviewAtOutputSize ? _settings.resolution : PreviewResolution;
-                var environmentValidated = false;
-
-                if (_previewValidationPending)
-                {
-                    CaptureEnvironment.Validate();
-                    _previewValidationPending = false;
-                    environmentValidated = true;
-                }
+                CaptureEnvironment.Validate();
 
                 if (_previewRebuildPending)
                 {
@@ -250,16 +243,13 @@ namespace KOZ39.IconGenerator
                 }
 
                 ResolvedCaptureSelection selection = null;
-                CaptureEffectsCache effectsCache = null;
                 var selectedError = PreparePreviewSession(
                     ref _selectedPreview,
                     _view.SelectedPreview,
                     PreviewTarget,
                     resolution,
                     _selectedPreviewWarnings,
-                    ref selection,
-                    ref effectsCache,
-                    ref environmentValidated
+                    ref selection
                 );
                 Exception combinedError = null;
 
@@ -271,9 +261,7 @@ namespace KOZ39.IconGenerator
                         null,
                         resolution,
                         _combinedPreviewWarnings,
-                        ref selection,
-                        ref effectsCache,
-                        ref environmentValidated
+                        ref selection
                     );
                 }
                 else
@@ -398,9 +386,7 @@ namespace KOZ39.IconGenerator
             GameObject target,
             int resolution,
             List<string> warnings,
-            ref ResolvedCaptureSelection selection,
-            ref CaptureEffectsCache effectsCache,
-            ref bool environmentValidated
+            ref ResolvedCaptureSelection selection
         )
         {
             try
@@ -416,14 +402,8 @@ namespace KOZ39.IconGenerator
                 {
                     DestroyPreviewSession(ref session, preview, warnings);
 
-                    if (!environmentValidated)
-                    {
-                        CaptureEnvironment.Validate();
-                        environmentValidated = true;
-                    }
-
                     selection ??= ResolveCaptureSelection(out _);
-                    effectsCache ??= new CaptureEffectsCache();
+                    _effectsCache ??= new CaptureEffectsCache();
                     session = new IconPreviewSession(
                         selection,
                         resolution,
@@ -431,8 +411,7 @@ namespace KOZ39.IconGenerator
                         _settings.blendShapeWeightMode,
                         target,
                         includeInactive,
-                        effectsCache,
-                        validateEnvironment: false
+                        _effectsCache
                     );
                 }
 

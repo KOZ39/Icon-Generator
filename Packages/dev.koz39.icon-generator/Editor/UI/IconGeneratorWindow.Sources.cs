@@ -382,7 +382,7 @@ namespace KOZ39.IconGenerator
 
         private void SelectionChanged()
         {
-            _previewRebuildPending = _previewValidationPending = true;
+            _previewRebuildPending = true;
             _selectionStore.RemoveNonSelectableOverrides();
             _selectionStore.Store();
             _view.RefreshSourceTree();

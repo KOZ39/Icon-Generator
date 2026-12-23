@@ -25,15 +25,9 @@ namespace KOZ39.IconGenerator
             BlendShapeWeightMode blendShapeWeightMode = BlendShapeWeightMode.None,
             GameObject captureTarget = null,
             bool includeInactiveObjects = false,
-            CaptureEffectsCache effectsCache = null,
-            bool validateEnvironment = true
+            CaptureEffectsCache effectsCache = null
         )
         {
-            if (validateEnvironment)
-            {
-                CaptureEnvironment.Validate();
-            }
-
             BlendShapeWeightMode = blendShapeWeightMode;
             CaptureTarget = captureTarget;
             IncludeInactiveObjects = includeInactiveObjects;
