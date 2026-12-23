@@ -32,6 +32,10 @@ namespace KOZ39.IconGenerator
         private bool HasOnlyUnavailableSources =>
             Sources.Count > 0 && Sources.All(item => item.State != ReferenceState.Available);
 
+        // Play mode changes the GlobalObjectId of prefab instances, and builds can destroy objects.
+        // Edit mode restores both, so an unresolved reference in play mode is not a deleted object.
+        private static bool KeepsReferences => EditorApplication.isPlaying;
+
         internal CaptureSelectionStore(IconGeneratorSettings settings)
         {
             _settings = settings;
@@ -88,6 +92,11 @@ namespace KOZ39.IconGenerator
 
         internal int Refresh()
         {
+            if (KeepsReferences)
+            {
+                return 0;
+            }
+
             RefreshItemCameras();
             var removed = _settings.itemCameras.RemoveAll(item =>
                 item.Reference.State == ReferenceState.Deleted
@@ -121,6 +130,11 @@ namespace KOZ39.IconGenerator
 
         private void RefreshItemCameras()
         {
+            if (KeepsReferences)
+            {
+                return;
+            }
+
             foreach (var camera in _settings.itemCameras)
             {
                 camera.Refresh();
@@ -129,7 +143,7 @@ namespace KOZ39.IconGenerator
 
         internal int RemoveNonSelectableOverrides()
         {
-            if (Excluded.Count == 0 && Enabled.Count == 0)
+            if (KeepsReferences || (Excluded.Count == 0 && Enabled.Count == 0))
             {
                 return 0;
             }

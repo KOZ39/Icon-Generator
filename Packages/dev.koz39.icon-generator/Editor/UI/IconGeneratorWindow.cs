@@ -205,7 +205,7 @@ namespace KOZ39.IconGenerator
         private void PlayModeChanged(PlayModeStateChange state)
         {
             DestroyPreview();
-            _previewRenderPending = true;
+            _referenceRefreshPending = _previewRenderPending = true;
         }
 
         private void ProjectChanged()

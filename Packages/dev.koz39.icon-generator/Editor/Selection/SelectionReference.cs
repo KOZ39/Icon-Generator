@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -116,7 +117,7 @@ namespace KOZ39.IconGenerator
                     return result;
                 }
 
-                result.Target = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as GameObject;
+                result.Target = FindObject(id, path);
                 result.State =
                     result.Target == null ? ReferenceState.Deleted : ReferenceState.Available;
             }
@@ -124,9 +125,57 @@ namespace KOZ39.IconGenerator
             if (result.Target != null)
             {
                 result.UpdateAvailableState();
+
+                if (EditorApplication.isPlaying)
+                {
+                    result.Id = value;
+                }
             }
 
             return result;
+        }
+
+        // Play mode replaces targetObjectId of prefab instances with this value
+        // and sets targetPrefabId to 0.
+        private static ulong PlayModeObjectId(GlobalObjectId id) =>
+            (id.targetObjectId ^ id.targetPrefabId) & long.MaxValue;
+
+        private static GameObject FindObject(GlobalObjectId id, string scenePath)
+        {
+            var target = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as GameObject;
+            var scene = SceneManager.GetSceneByPath(scenePath);
+
+            if (target != null || !scene.IsValid())
+            {
+                return target;
+            }
+
+            if (EditorApplication.isPlaying)
+            {
+                return GlobalObjectId.TryParse(
+                    $"GlobalObjectId_V1-{id.identifierType}-{id.assetGUID}-{PlayModeObjectId(id)}-0",
+                    out var playModeId
+                )
+                    ? GlobalObjectId.GlobalObjectIdentifierToObjectSlow(playModeId) as GameObject
+                    : null;
+            }
+
+            if (id.targetPrefabId != 0)
+            {
+                return null;
+            }
+
+            var objects = scene
+                .GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                .Select(transform => transform.gameObject)
+                .ToArray();
+            var ids = new GlobalObjectId[objects.Length];
+            GlobalObjectId.GetGlobalObjectIdsSlow(objects, ids);
+
+            return objects
+                .Where((_, index) => PlayModeObjectId(ids[index]) == id.targetObjectId)
+                .FirstOrDefault();
         }
 
         private static bool IsSceneLoaded(string path)
