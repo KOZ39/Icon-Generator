@@ -161,7 +161,7 @@
     "EmptyCapture": "촬영한 이미지에 아무것도 보이지 않습니다.\n카메라 위치, 확대/축소, 소스의 선택·체크 상태를 확인하세요.",
     "InvalidBounds": "소스의 경계 영역 또는 Transform 값이 올바르지 않습니다.",
     "UnavailableSourceReferences": "참조한 씬을 열거나 다음 항목을 목록에서 제거하세요.\n{0}", // {0}: 소스 이름(줄마다 하나)
-    "EditModeOnly": "재생 모드를 종료한 뒤 아이콘을 생성하세요.",
+    "EditModeOnly": "플레이 모드를 종료한 뒤 아이콘을 생성하세요.",
     "CaptureLayerConflict": "다른 씬 오브젝트가 촬영용 레이어 21을 사용 중입니다.\n{0}", // {0}: 오브젝트 경로(줄마다 하나, 최대 12개)
     "UnsupportedRenderPipeline": "Built-in 렌더 파이프라인만 지원합니다.",
     "InvalidSaveFolder": "올바른 저장 폴더 경로를 입력하세요.",
