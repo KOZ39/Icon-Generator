@@ -510,6 +510,7 @@ namespace KOZ39.IconGenerator
             var query = _window.SourceSearch.Trim();
             var searching = query.Length > 0 || _window.SourceFilter != SourceListFilter.All;
             var selectedIds = _window.SelectedSourceIds.ToArray();
+            var scrollOffset = _scrollView.scrollOffset;
             _rebuilding = true;
             var expandedIds =
                 _tree.viewController == null
@@ -565,7 +566,8 @@ namespace KOZ39.IconGenerator
             }
 
             _knownSourceIds.IntersectWith(_roots.Select(root => root.Id));
-
+            // Collapsing resets scrollOffset without moving the content.
+            _scrollView.scrollOffset = scrollOffset;
             RefreshRows();
             _tree.SetSelectionWithoutNotify(
                 selectedIds
