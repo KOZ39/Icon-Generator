@@ -14,19 +14,9 @@ namespace KOZ39.IconGenerator
                 throw new CaptureValidationException("EditModeOnly");
             }
 
-            CaptureRootMarker[] markers = null;
-            var conflicts = Resources
-                .FindObjectsOfTypeAll<Transform>()
-                .Where(item =>
-                    item != null
-                    && item.gameObject.scene.IsValid()
-                    && !EditorUtility.IsPersistent(item)
-                    && item.gameObject.layer == CaptureClone.Layer
-                    && !CaptureRootMarker.Owns(
-                        item,
-                        markers ??= Resources.FindObjectsOfTypeAll<CaptureRootMarker>()
-                    )
-                )
+            var conflicts = Object
+                .FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(item => item.gameObject.layer == CaptureClone.Layer)
                 .Select(item => SelectionReference.HierarchyPath(item))
                 .Take(12)
                 .ToArray();

@@ -678,11 +678,6 @@ namespace KOZ39.IconGenerator
         {
             foreach (var marker in Resources.FindObjectsOfTypeAll<CaptureRootMarker>())
             {
-                if (marker == null || marker.name != CaptureRootMarker.MarkerName)
-                {
-                    continue;
-                }
-
                 if (
                     marker.root != null
                     && marker.root.name == RootName
