@@ -101,18 +101,17 @@ namespace KOZ39.IconGenerator
 
                 ConfigureCamera(camera, clone.GetFramingCorners(settings, pose), settings, pose);
                 target = CreateTarget(resolution);
-                camera.targetTexture = target;
 
                 if (rejectEmpty && !settings.transparentBackground && !settings.outline)
                 {
                     var background = camera.backgroundColor;
                     camera.backgroundColor = Color.clear;
-                    camera.Render();
+                    RenderCamera(camera, target);
                     RequireVisiblePixels(target);
                     camera.backgroundColor = background;
                 }
 
-                camera.Render();
+                RenderCamera(camera, target);
 
                 if (rejectEmpty && settings.outline)
                 {
@@ -150,7 +149,6 @@ namespace KOZ39.IconGenerator
                 }
 
                 result.Apply(false, false);
-                camera.targetTexture = null;
                 var output = result;
                 result = null;
 
@@ -258,6 +256,47 @@ namespace KOZ39.IconGenerator
             target.Create();
 
             return target;
+        }
+
+        internal static void RenderCamera(Camera camera, RenderTexture target)
+        {
+            var background = camera.backgroundColor;
+
+            if (background.a > 0)
+            {
+                RenderTo(target, background);
+                return;
+            }
+
+            // Shaders can write any alpha, and additive ones write none.
+            // The opacity comes from how much of the background shows through instead.
+            // The format has to clamp to 1, or bright and additive colors get a wrong opacity.
+            var descriptor = target.descriptor;
+            descriptor.colorFormat = RenderTextureFormat.ARGB64;
+            descriptor.sRGB = false;
+            var onBlack = RenderTexture.GetTemporary(descriptor);
+            var onWhite = RenderTexture.GetTemporary(descriptor);
+
+            try
+            {
+                RenderTo(onBlack, Color.clear);
+                RenderTo(onWhite, Color.white);
+                IconImageEffects.ExtractOpacity(onBlack, onWhite, target);
+            }
+            finally
+            {
+                camera.backgroundColor = background;
+                RenderTexture.ReleaseTemporary(onBlack);
+                RenderTexture.ReleaseTemporary(onWhite);
+            }
+
+            void RenderTo(RenderTexture destination, Color color)
+            {
+                camera.backgroundColor = color;
+                camera.targetTexture = destination;
+                camera.Render();
+                camera.targetTexture = null;
+            }
         }
 
         internal static void ConfigureCamera(

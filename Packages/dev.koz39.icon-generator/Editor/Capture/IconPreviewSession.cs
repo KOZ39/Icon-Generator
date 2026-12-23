@@ -99,15 +99,13 @@ namespace KOZ39.IconGenerator
                     settings,
                     pose
                 );
-                _camera.targetTexture = _target;
                 SetVisible(true);
-                _camera.Render();
+                IconCapture.RenderCamera(_camera, _target);
                 IconImageEffects.Apply(_target, Texture, _displayMaterial, settings);
             }
             finally
             {
                 SetVisible(false);
-                _camera.targetTexture = null;
                 RenderTexture.active = active;
                 GL.sRGBWrite = srgb;
                 ShaderUtil.allowAsyncCompilation = asynchronousShaders;

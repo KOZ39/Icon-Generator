@@ -32,14 +32,13 @@ namespace KOZ39.IconGenerator
                 var frame = CaptureFraming.Calculate(clone.WorldCorners, angles, 0.1f, 1, false);
                 IconCapture.ConfigureCamera(camera, frame, Color.clear);
                 target = IconCapture.CreateTarget(Resolution);
-                camera.targetTexture = target;
 
                 foreach (var renderer in clone.Renderers)
                 {
                     renderer.forceRenderingOff = false;
                 }
 
-                camera.Render();
+                IconCapture.RenderCamera(camera, target);
                 var visiblePixelBounds = FindVisiblePixelBounds(target);
 
                 if (!visiblePixelBounds.HasValue)

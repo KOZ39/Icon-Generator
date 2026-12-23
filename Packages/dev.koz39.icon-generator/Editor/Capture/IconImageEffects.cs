@@ -1,6 +1,7 @@
 using System;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KOZ39.IconGenerator
 {
@@ -20,6 +21,30 @@ namespace KOZ39.IconGenerator
             }
 
             return new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+        }
+
+        internal static void ExtractOpacity(
+            RenderTexture onBlack,
+            RenderTexture onWhite,
+            RenderTexture destination
+        )
+        {
+            var active = RenderTexture.active;
+            var srgb = GL.sRGBWrite;
+            var material = CreateMaterial();
+
+            try
+            {
+                GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
+                material.SetTexture("_OnWhite", onWhite);
+                Graphics.Blit(onBlack, destination, material, 3);
+            }
+            finally
+            {
+                RenderTexture.active = active;
+                GL.sRGBWrite = srgb;
+                Object.DestroyImmediate(material);
+            }
         }
 
         internal static void Apply(

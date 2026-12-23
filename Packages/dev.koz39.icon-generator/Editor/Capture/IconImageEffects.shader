@@ -5,6 +5,7 @@ Shader "Hidden/KOZ39/IconGenerator/Preview"
         _MainTex ("Texture", 2D) = "white" {}
         _Unpremultiply ("Straight alpha", Float) = 1
         _OutlineMask ("Outline mask", 2D) = "black" {}
+        _OnWhite ("Rendered on white", 2D) = "white" {}
     }
     SubShader
     {
@@ -87,6 +88,23 @@ Shader "Hidden/KOZ39/IconGenerator/Preview"
                 alpha += tex2D(_MainTex, input.uv + float2(-offset.x, offset.y)).a;
                 alpha += tex2D(_MainTex, input.uv + float2(offset.x, offset.y)).a;
                 return float4(0, 0, 0, alpha * 0.25);
+            }
+            ENDCG
+        }
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            sampler2D _MainTex;
+            sampler2D _OnWhite;
+
+            float4 frag(v2f_img input) : SV_Target
+            {
+                float3 color = tex2D(_MainTex, input.uv).rgb;
+                float3 opacity = 1.0 - (tex2D(_OnWhite, input.uv).rgb - color);
+                return float4(color, saturate(max(opacity.r, max(opacity.g, opacity.b))));
             }
             ENDCG
         }
