@@ -10,6 +10,9 @@ namespace KOZ39.IconGenerator
         internal Vector3 rotation;
 
         [SerializeField]
+        internal bool autoRotation;
+
+        [SerializeField]
         internal Vector2 offset;
 
         [SerializeField]
@@ -35,10 +38,12 @@ namespace KOZ39.IconGenerator
             float zoom,
             bool keepWholeObject = false,
             bool useVisibleArea = false,
-            float padding = IconGeneratorSettings.DefaultPadding
+            float padding = IconGeneratorSettings.DefaultPadding,
+            bool autoRotation = false
         )
         {
             this.rotation = rotation;
+            this.autoRotation = autoRotation;
             this.offset = offset;
             this.zoom = zoom;
             this.padding = padding;

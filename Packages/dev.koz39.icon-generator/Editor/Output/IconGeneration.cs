@@ -303,7 +303,7 @@ namespace KOZ39.IconGenerator
                         CollectWarning(warning);
                     }
 
-                    var pose = settings.CameraFor(target);
+                    var pose = clone.ResolveCamera(settings.CameraFor(target));
                     var signature = new IconCapture.CaptureSignature(clone, pose);
 
                     if (savedCaptures.Contains(signature))

@@ -46,6 +46,7 @@
     "MenuIconLink": "MAメニューアイコン"
   },
   "buttons": {
+    "CameraAuto": "自動",
     "CameraFront": "正面",
     "CameraBack": "背面",
     "CameraLeft": "左",
@@ -98,6 +99,7 @@
   "tooltips": {
     "PreviewResolution": "プレビューの鮮明さを調整します。\n保存するアイコンの解像度には影響しません。",
     "PreviewAtIconResolution": "保存時の解像度で描画し、画像の1ピクセルを画面の1ピクセルで表示します。",
+    "CameraAuto": "アバター上の位置に合わせて、項目ごとにカメラの向きを決めます。\nカメラを回転するか、別の向きを選択すると無効になります。",
     "ResetCamera": "編集中のカメラの位置・回転・ズームを初期値に戻します。",
     "PreviewSourceRoot": "名前をクリックすると合成プレビューを表示します。",
     "PreviewSource": "名前をクリックすると、チェックを外した項目や非アクティブな項目もプレビューできます。",

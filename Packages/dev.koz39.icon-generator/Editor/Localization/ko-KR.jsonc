@@ -46,6 +46,7 @@
     "MenuIconLink": "MA 메뉴 아이콘"
   },
   "buttons": {
+    "CameraAuto": "자동",
     "CameraFront": "앞",
     "CameraBack": "뒤",
     "CameraLeft": "왼쪽",
@@ -98,6 +99,7 @@
   "tooltips": {
     "PreviewResolution": "미리보기의 선명도를 조절합니다.\n저장되는 아이콘의 해상도에는 영향을 주지 않습니다.",
     "PreviewAtIconResolution": "저장 해상도로 렌더링하고 이미지 1픽셀을 화면 1픽셀로 표시합니다.",
+    "CameraAuto": "항목마다 위치에 맞춰 카메라 방향을 정합니다.\n카메라를 회전하거나 다른 방향을 선택하면 비활성화됩니다.",
     "ResetCamera": "현재 편집 중인 카메라의 위치·회전·확대/축소를 기본값으로 초기화합니다.",
     "PreviewSourceRoot": "이름을 클릭하면 합성 미리보기를 표시합니다.",
     "PreviewSource": "이름을 클릭하면 체크를 해제했거나 비활성화된 항목도 미리 볼 수 있습니다.",

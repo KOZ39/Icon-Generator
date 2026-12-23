@@ -46,14 +46,15 @@
     "MenuIconLink": "MA Menu Icons"
   },
   "buttons": {
+    "CameraAuto": "Auto",
     "CameraFront": "Front",
     "CameraBack": "Back",
     "CameraLeft": "Left",
     "CameraRight": "Right",
     "CameraTop": "Top",
     "CameraBottom": "Bottom",
-    "CameraDiagonalLeft": "Diagonal L",
-    "CameraDiagonalRight": "Diagonal R",
+    "CameraDiagonalLeft": "Diag. L",
+    "CameraDiagonalRight": "Diag. R",
     "Reset": "Reset",
     "ResetCamera": "Reset Camera",
     "BrowseSaveFolder": "Browse…",
@@ -98,6 +99,7 @@
   "tooltips": {
     "PreviewResolution": "Adjust preview sharpness.\nDoes not affect the saved icon resolution.",
     "PreviewAtIconResolution": "Render at the saved resolution with one image pixel per screen pixel.",
+    "CameraAuto": "Choose the camera angle for each item from its position on the avatar.\nRotating the camera or choosing another direction turns this off.",
     "ResetCamera": "Reset position, rotation and zoom for the camera being edited.",
     "PreviewSourceRoot": "Click the name to show the combined preview.",
     "PreviewSource": "Click the name to preview this item, even when unchecked or inactive.",

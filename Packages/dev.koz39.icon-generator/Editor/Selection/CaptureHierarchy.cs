@@ -6,6 +6,8 @@ namespace KOZ39.IconGenerator
 {
     internal static class CaptureHierarchy
     {
+        private const float AttachedRatio = 0.8f;
+
         internal static bool HasMesh(Renderer renderer) =>
             renderer is SkinnedMeshRenderer skin
                 ? skin.sharedMesh != null
@@ -119,6 +121,27 @@ namespace KOZ39.IconGenerator
 
                 return visible;
             }
+        }
+
+        internal static bool IsAttached(Renderer renderer, Transform root)
+        {
+            if (renderer is not SkinnedMeshRenderer skin || skin.bones.Length == 0)
+            {
+                return renderer.transform.IsChildOf(root);
+            }
+
+            if (!skin.sharedMesh.isReadable)
+            {
+                return false;
+            }
+
+            var attached = skin
+                .bones.Select(bone => bone != null && bone.IsChildOf(root))
+                .ToArray();
+            var weights = skin.sharedMesh.boneWeights;
+
+            return weights.Count(weight => attached[weight.boneIndex0])
+                >= weights.Length * AttachedRatio;
         }
     }
 }

@@ -28,6 +28,7 @@ namespace KOZ39.IconGenerator
         private readonly SerializedObject _serializedSettings;
         private readonly CaptureSelectionStore _selectionStore;
         private readonly List<(Button Button, Func<bool> IsModified)> _resetButtons = new();
+        private Button _autoRotationButton;
         private readonly Dictionary<string, Button> _cameraPresetButtons = new();
         private readonly List<(Slider Slider, int Axis)> _rotationSliders = new();
         private Toggle _useItemCameraToggle;
@@ -188,6 +189,7 @@ namespace KOZ39.IconGenerator
             _resetButtons.Add(
                 (resetViewButton, () =>
                     !_window.EditingCamera.rotation.Equals(new Vector3(0, 180, 0))
+                    || _window.EditingCamera.autoRotation
                     || !_window.EditingCamera.offset.Equals(Vector2.zero)
                     || _window.EditingCamera.zoom != IconGeneratorSettings.DefaultZoom
                 )
@@ -505,6 +507,16 @@ namespace KOZ39.IconGenerator
             );
             headingRow.Add(_useItemCameraToggle);
             var directions = AddSettingsGroup(section, "camera-presets");
+            _autoRotationButton = new Button(_window.UseAutoRotation)
+            {
+                name = "camera-auto",
+                text = _localization.Text("buttons.CameraAuto"),
+                tooltip = _localization.Text("tooltips.CameraAuto"),
+            };
+            directions.Add(_autoRotationButton);
+            var presetRows = new VisualElement();
+            presetRows.AddToClassList("preset-rows");
+            directions.Add(presetRows);
             var presets = IconGeneratorSettings.CameraPresets;
 
             for (var start = 0; start < presets.Count; start += 4)
@@ -527,7 +539,7 @@ namespace KOZ39.IconGenerator
                     row.Add(cell);
                 }
 
-                directions.Add(row);
+                presetRows.Add(row);
             }
 
             var position = AddResettableGroup(
@@ -939,7 +951,7 @@ namespace KOZ39.IconGenerator
                             sources,
                             _settings.resolution,
                             DateTime.Now,
-                            _settings.CameraFor(target).rotation,
+                            _window.ResolveCamera(target).rotation,
                             target
                         );
                         var example = $"{IconFileOutput.SanitizeName(expanded)}.png";
@@ -1098,7 +1110,10 @@ namespace KOZ39.IconGenerator
                 slider.SetValueWithoutNotify(camera.rotation[axis]);
             }
 
-            var preset = IconGeneratorSettings.GetCameraPresetName(camera.rotation);
+            _autoRotationButton.EnableInClassList("selected", camera.autoRotation);
+            var preset = camera.autoRotation
+                ? null
+                : IconGeneratorSettings.GetCameraPresetName(camera.rotation);
 
             foreach (var (name, button) in _cameraPresetButtons)
             {

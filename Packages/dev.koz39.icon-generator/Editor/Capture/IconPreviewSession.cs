@@ -86,7 +86,7 @@ namespace KOZ39.IconGenerator
             try
             {
                 ShaderUtil.allowAsyncCompilation = false;
-                var pose = settings.CameraFor(CaptureTarget);
+                var pose = ResolveCamera(settings);
                 IconCapture.ConfigureCamera(
                     _camera,
                     _clone.GetFramingCorners(settings, pose),
@@ -106,11 +106,14 @@ namespace KOZ39.IconGenerator
             }
         }
 
+        internal IconCameraPose ResolveCamera(IconGeneratorSettings settings) =>
+            _clone.ResolveCamera(settings.CameraFor(CaptureTarget));
+
         internal void RefreshBounds() => _clone?.RefreshBounds();
 
         internal Vector2 ConstrainOffset(IconGeneratorSettings settings)
         {
-            var pose = settings.CameraFor(CaptureTarget);
+            var pose = ResolveCamera(settings);
 
             return IconCapture
                 .CalculateFrame(_clone.GetFramingCorners(settings, pose), settings, pose)

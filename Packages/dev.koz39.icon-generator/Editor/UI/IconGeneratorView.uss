@@ -19,6 +19,7 @@
 .resettable-settings-group,
 .footer,
 .button-row,
+#camera-presets,
 .preset-row {
     flex-direction: row;
 }
@@ -420,10 +421,26 @@
     white-space: nowrap;
 }
 
+#camera-auto {
+    width: 14%;
+}
+
+.preset-rows {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+
 .preset-cell {
     width: 25%;
 }
 
+.preset-cell > Button {
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+#camera-auto.selected,
 .preset-cell > Button.selected {
     background-color: var(--unity-colors-button-background-pressed);
     border-color: var(--unity-colors-highlight-background);

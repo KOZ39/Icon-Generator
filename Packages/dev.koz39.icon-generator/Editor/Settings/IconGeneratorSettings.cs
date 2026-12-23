@@ -91,6 +91,9 @@ namespace KOZ39.IconGenerator
                 }
             );
 
+        internal static Vector3 GetCameraPreset(string name) =>
+            CameraPresets.First(item => item.Name == name).Rotation;
+
         internal static string GetCameraPresetName(Vector3 angles)
         {
             var rotation = Quaternion.Euler(angles);
@@ -129,10 +132,19 @@ namespace KOZ39.IconGenerator
         internal IconCameraPose SharedCamera
         {
             get =>
-                new(cameraRotation, framingOffset, zoom, keepWholeObject, useVisibleArea, padding);
+                new(
+                    cameraRotation,
+                    framingOffset,
+                    zoom,
+                    keepWholeObject,
+                    useVisibleArea,
+                    padding,
+                    autoRotation
+                );
             set
             {
                 cameraRotation = value.rotation;
+                autoRotation = value.autoRotation;
                 framingOffset = value.offset;
                 zoom = value.zoom;
                 padding = value.padding;
@@ -191,6 +203,9 @@ namespace KOZ39.IconGenerator
 
         [SerializeField]
         internal Vector3 cameraRotation = new(0, 180, 0);
+
+        [SerializeField]
+        internal bool autoRotation;
 
         [SerializeField]
         internal Vector2 framingOffset;

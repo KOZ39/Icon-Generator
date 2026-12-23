@@ -15,7 +15,17 @@ namespace KOZ39.IconGenerator
             : SelectedSourceObjects.Take(2).ToArray() is { Length: 1 } items ? items[0]
             : null;
 
-        internal IconCameraPose EditingCamera => _settings.CameraFor(CameraTarget);
+        internal IconCameraPose EditingCamera => ResolveCamera(CameraTarget);
+
+        internal IconCameraPose ResolveCamera(GameObject target)
+        {
+            var sessions = new[] { _selectedPreview, _combinedPreview };
+            var session = sessions.FirstOrDefault(item =>
+                item?.IsValid == true && item.CaptureTarget == target
+            );
+
+            return session?.ResolveCamera(_settings) ?? _settings.CameraFor(target);
+        }
 
         internal bool HasCopiedItemCamera =>
             !string.IsNullOrEmpty(SessionState.GetString(CopiedItemCameraKey, ""));
@@ -112,7 +122,15 @@ namespace KOZ39.IconGenerator
         {
             var pose = EditingCamera;
             pose.rotation = value;
+            pose.autoRotation = false;
             ApplyCamera(pose, "Icon Generator rotation");
+        }
+
+        internal void UseAutoRotation()
+        {
+            var pose = EditingCamera;
+            pose.autoRotation = true;
+            ApplyCamera(pose, "Icon Generator automatic rotation");
         }
 
         private void ApplyCamera(IconCameraPose pose, string undoName) =>
@@ -183,6 +201,7 @@ namespace KOZ39.IconGenerator
         {
             var pose = EditingCamera;
             pose.rotation = new Vector3(0, 180, 0);
+            pose.autoRotation = false;
             pose.offset = Vector2.zero;
             pose.zoom = IconGeneratorSettings.DefaultZoom;
             ApplyCamera(pose, "Icon Generator reset view");

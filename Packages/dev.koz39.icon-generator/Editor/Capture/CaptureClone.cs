@@ -36,11 +36,37 @@ namespace KOZ39.IconGenerator
         private ICaptureEffects _effects;
         private IReadOnlyList<Vector3> _visibleCorners;
         private Vector3 _visibleCornersRotation;
+        private Vector3? _autoRotation;
 
         private IReadOnlyList<GameObject> Targets =>
             _captureTarget == null
                 ? _selection.CaptureTargets ?? _selection.Sources
                 : new[] { _captureTarget };
+
+        internal (Transform Item, Vector3 Size) FindLargestItem() =>
+            _meshCorners
+                .Select(entry =>
+                    (
+                        entry.Renderer.transform,
+                        size: new Vector3(
+                            Vector3.Distance(entry.Corners[0], entry.Corners[1]),
+                            Vector3.Distance(entry.Corners[0], entry.Corners[2]),
+                            Vector3.Distance(entry.Corners[0], entry.Corners[4])
+                        )
+                    )
+                )
+                .OrderByDescending(entry => entry.size.sqrMagnitude)
+                .First();
+
+        internal IconCameraPose ResolveCamera(IconCameraPose pose)
+        {
+            if (pose.autoRotation)
+            {
+                pose.rotation = _autoRotation ??= CaptureDirection.Choose(this);
+            }
+
+            return pose;
+        }
 
         internal IReadOnlyList<Vector3> GetFramingCorners(
             IconGeneratorSettings settings,

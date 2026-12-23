@@ -46,6 +46,7 @@
     "MenuIconLink": "MA 菜单图标"
   },
   "buttons": {
+    "CameraAuto": "自动",
     "CameraFront": "正面",
     "CameraBack": "背面",
     "CameraLeft": "左侧",
@@ -98,6 +99,7 @@
   "tooltips": {
     "PreviewResolution": "调整预览的清晰度。\n不影响保存图标的分辨率。",
     "PreviewAtIconResolution": "按保存分辨率渲染，图像的 1 个像素对应屏幕的 1 个像素。",
+    "CameraAuto": "根据各项在虚拟形象上的位置，分别决定相机方向。\n旋转相机或选择其他方向后会禁用此功能。",
     "ResetCamera": "将当前编辑的相机位置、旋转和缩放恢复为默认值。",
     "PreviewSourceRoot": "点击名称可查看合成预览。",
     "PreviewSource": "点击名称即可预览，即使该项未勾选或未激活。",

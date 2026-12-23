@@ -17,7 +17,9 @@ namespace KOZ39.IconGenerator
             && _combinedPreview?.IsValid == true
             && (
                 !_selectedPreview.HasSameContent(_combinedPreview)
-                || !_settings.CameraFor(PreviewTarget).Matches(_settings.SharedCamera)
+                || !_selectedPreview
+                    .ResolveCamera(_settings)
+                    .Matches(_combinedPreview.ResolveCamera(_settings))
             );
 
         internal bool CombinedPreviewPrimary =>
