@@ -26,7 +26,6 @@ Click "Add to VCC" on the [VPM listing](https://koz39.github.io/vpm-listing/) to
 - Choose what to capture by checking or selecting items in the source tree
 - Move, rotate and zoom the camera with the mouse in the preview
 - Per-item camera settings
-- "Auto" camera that picks the direction for each item from its position on the avatar
 - Framing based on visible parts, crop prevention, background color and outline
 - File name templates and duplicate file handling
 - Reflects Modular Avatar Shape Changer, Material Setter, Material Swap and Mesh Cutter
