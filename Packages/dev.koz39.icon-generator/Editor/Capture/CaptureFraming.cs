@@ -93,14 +93,17 @@ namespace KOZ39.IconGenerator
             center.x += offset.x * 2 * size;
             center.y += offset.y * 2 * size;
             var margin = Mathf.Max(0.01f, (maximum - minimum).magnitude * 0.05f);
-            var position = rotation * new Vector3(center.x, center.y, minimum.z - margin * 2);
+            // lilToon takes the view direction from the camera position even when orthographic.
+            // A camera close to the object moves the rim light from the edge to the inside.
+            var distance = margin * 100;
+            var position = rotation * new Vector3(center.x, center.y, minimum.z - distance);
 
             return new CaptureFrame(
                 position,
                 rotation,
                 size,
-                margin,
-                Mathf.Max(margin * 4, maximum.z - minimum.z + margin * 3),
+                distance - margin,
+                distance + maximum.z - minimum.z + margin,
                 offset
             );
         }
